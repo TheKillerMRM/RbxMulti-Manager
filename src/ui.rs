@@ -94,6 +94,10 @@ pub struct UiFonts {
     pub cjk_ja: Option<Font>,
     cjk_zh_tried: bool,
     cjk_ja_tried: bool,
+    cjk_zh_full_cached: bool,
+    cjk_ja_full_cached: bool,
+    cjk_zh_rx: Option<std::sync::mpsc::Receiver<Option<Vec<u8>>>>,
+    cjk_ja_rx: Option<std::sync::mpsc::Receiver<Option<Vec<u8>>>>,
     tab_icons: [Texture2D; 7],
 }
 
@@ -118,6 +122,10 @@ impl UiFonts {
             cjk_ja: None,
             cjk_zh_tried: false,
             cjk_ja_tried: false,
+            cjk_zh_full_cached: false,
+            cjk_ja_full_cached: false,
+            cjk_zh_rx: None,
+            cjk_ja_rx: None,
             tab_icons,
         }
     }
@@ -126,8 +134,14 @@ impl UiFonts {
         let eff = lang.resolved();
         self.lang = eff;
         match eff {
-            AppLanguage::Zh => self.ensure_cjk_zh(),
-            AppLanguage::Ja => self.ensure_cjk_ja(),
+            AppLanguage::Zh => {
+                self.ensure_cjk_zh_async();
+                self.populate_full_cjk_if_ready(AppLanguage::Zh);
+            }
+            AppLanguage::Ja => {
+                self.ensure_cjk_ja_async();
+                self.populate_full_cjk_if_ready(AppLanguage::Ja);
+            }
             _ => {}
         }
     }
@@ -154,17 +168,78 @@ impl UiFonts {
         );
     }
 
+    /// Triggers background loading of CJK fonts (for language button labels) without blocking the UI thread.
     pub fn ensure_cjk_labels_loaded(&mut self) {
-        if !self.cjk_zh_tried {
-            self.ensure_cjk_zh();
+        self.ensure_cjk_zh_async();
+        self.ensure_cjk_ja_async();
+    }
+
+    /// Polls background CJK font reads non-blockingly and populates only the tiny button labels
+    /// unless the user has actually selected Chinese or Japanese as the active language.
+    pub fn poll_async_loads(&mut self) {
+        if let Some(rx) = self.cjk_zh_rx.as_ref() {
+            if let Ok(maybe_bytes) = rx.try_recv() {
+                self.cjk_zh_rx = None;
+                if let Some(font_bytes) = maybe_bytes {
+                    if let Ok(font) = load_ttf_font_from_bytes(&font_bytes) {
+                        let label_chars: Vec<char> = "中文 (简体)".chars().collect();
+                        for sz in [11u16, 13] {
+                            font.populate_font_cache(&label_chars, sz);
+                        }
+                        self.cjk_zh = Some(font);
+                        if self.lang == AppLanguage::Zh {
+                            self.populate_full_cjk_if_ready(AppLanguage::Zh);
+                        }
+                        macroquad::window::miniquad::window::schedule_update();
+                    }
+                }
+            }
         }
-        if !self.cjk_ja_tried {
-            self.ensure_cjk_ja();
+        if let Some(rx) = self.cjk_ja_rx.as_ref() {
+            if let Ok(maybe_bytes) = rx.try_recv() {
+                self.cjk_ja_rx = None;
+                if let Some(font_bytes) = maybe_bytes {
+                    if let Ok(font) = load_ttf_font_from_bytes(&font_bytes) {
+                        let label_chars: Vec<char> = "日本語".chars().collect();
+                        for sz in [11u16, 13] {
+                            font.populate_font_cache(&label_chars, sz);
+                        }
+                        self.cjk_ja = Some(font);
+                        if self.lang == AppLanguage::Ja {
+                            self.populate_full_cjk_if_ready(AppLanguage::Ja);
+                        }
+                        macroquad::window::miniquad::window::schedule_update();
+                    }
+                }
+            }
         }
     }
 
-    fn load_cjk_from_candidates(paths: &[&str], lang: AppLanguage) -> Option<Font> {
-        let charset = crate::i18n::cjk_charset_for(lang);
+    fn populate_full_cjk_if_ready(&mut self, lang: AppLanguage) {
+        match lang {
+            AppLanguage::Zh if !self.cjk_zh_full_cached => {
+                if let Some(font) = self.cjk_zh.as_ref() {
+                    let charset = crate::i18n::cjk_charset_for(AppLanguage::Zh);
+                    for sz in [11u16, 12, 13, 14, 15, 16, 18, 20, 24] {
+                        font.populate_font_cache(&charset, sz);
+                    }
+                    self.cjk_zh_full_cached = true;
+                }
+            }
+            AppLanguage::Ja if !self.cjk_ja_full_cached => {
+                if let Some(font) = self.cjk_ja.as_ref() {
+                    let charset = crate::i18n::cjk_charset_for(AppLanguage::Ja);
+                    for sz in [11u16, 12, 13, 14, 15, 16, 18, 20, 24] {
+                        font.populate_font_cache(&charset, sz);
+                    }
+                    self.cjk_ja_full_cached = true;
+                }
+            }
+            _ => {}
+        }
+    }
+
+    fn read_cjk_bytes_from_candidates(paths: &'static [&'static str]) -> Option<Vec<u8>> {
         for p in paths {
             if let Ok(bytes) = std::fs::read(p) {
                 let font_bytes = if bytes.len() >= 4 && &bytes[0..4] == b"ttcf" {
@@ -175,49 +250,50 @@ impl UiFonts {
                 } else {
                     bytes
                 };
-                if let Ok(font) = load_ttf_font_from_bytes(&font_bytes) {
-                    for sz in [11u16, 12, 13, 14, 15, 16, 18, 20, 24] {
-                        font.populate_font_cache(&charset, sz);
-                    }
-                    return Some(font);
-                }
+                return Some(font_bytes);
             }
         }
         None
     }
 
-    fn ensure_cjk_zh(&mut self) {
+    fn ensure_cjk_zh_async(&mut self) {
         if self.cjk_zh_tried {
             return;
         }
         self.cjk_zh_tried = true;
-        self.cjk_zh = Self::load_cjk_from_candidates(
-            &[
+        let (tx, rx) = std::sync::mpsc::channel();
+        self.cjk_zh_rx = Some(rx);
+        std::thread::spawn(move || {
+            let bytes = Self::read_cjk_bytes_from_candidates(&[
                 r"C:\Windows\Fonts\msyh.ttc",
                 r"C:\Windows\Fonts\Noto Sans SC (TrueType).otf",
                 r"C:\Windows\Fonts\simsun.ttc",
                 r"C:\Windows\Fonts\malgun.ttf",
-            ],
-            AppLanguage::Zh,
-        );
+            ]);
+            let _ = tx.send(bytes);
+            macroquad::window::miniquad::window::schedule_update();
+        });
     }
 
-    fn ensure_cjk_ja(&mut self) {
+    fn ensure_cjk_ja_async(&mut self) {
         if self.cjk_ja_tried {
             return;
         }
         self.cjk_ja_tried = true;
-        self.cjk_ja = Self::load_cjk_from_candidates(
-            &[
+        let (tx, rx) = std::sync::mpsc::channel();
+        self.cjk_ja_rx = Some(rx);
+        std::thread::spawn(move || {
+            let bytes = Self::read_cjk_bytes_from_candidates(&[
                 r"C:\Windows\Fonts\YuGothM.ttc",
                 r"C:\Windows\Fonts\YuGothR.ttc",
                 r"C:\Windows\Fonts\meiryo.ttc",
                 r"C:\Windows\Fonts\msgothic.ttc",
                 r"C:\Windows\Fonts\msyh.ttc",
                 r"C:\Windows\Fonts\malgun.ttf",
-            ],
-            AppLanguage::Ja,
-        );
+            ]);
+            let _ = tx.send(bytes);
+            macroquad::window::miniquad::window::schedule_update();
+        });
     }
 
     fn load_system_font(paths: &[&str]) -> Option<Font> {
@@ -228,7 +304,7 @@ impl UiFonts {
         for p in paths {
             if let Ok(bytes) = std::fs::read(p) {
                 if let Ok(font) = load_ttf_font_from_bytes(&bytes) {
-                    for sz in [11u16, 12, 13, 14, 15, 16, 18, 20, 24, 30] {
+                    for sz in [10u16, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 22, 24, 30] {
                         font.populate_font_cache(&charset, sz);
                     }
                     return Some(font);

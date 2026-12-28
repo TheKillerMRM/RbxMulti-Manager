@@ -252,6 +252,14 @@ enum WorkerMsg {
     UpdateInstallDone {
         result: Result<updater::InstallOutcome, String>,
     },
+    SystemScanDone {
+        full: bool,
+        installs: Option<Vec<RobloxInstall>>,
+        instances: Vec<RunningInstance>,
+        disk_shift_lock: Option<Option<bool>>,
+        live_xml: Option<roblox_config::LiveGameXmlSettings>,
+        force_xml: bool,
+    },
 }
 
 struct Toast {
@@ -369,6 +377,9 @@ struct App {
     update_checking: bool,
     update_downloading: bool,
     pending_update_exit: bool,
+    scan_in_flight: bool,
+    fastflags_preview_key: String,
+    fastflags_preview_json: String,
     update_status_text: String,
     available_releases: Vec<updater::ReleaseInfo>,
     worker_tx: Sender<WorkerMsg>,
@@ -961,6 +972,9 @@ impl App {
             update_checking: false,
             update_downloading: false,
             pending_update_exit: false,
+            scan_in_flight: false,
+            fastflags_preview_key: String::new(),
+            fastflags_preview_json: String::new(),
             update_status_text: format!("v{}", updater::APP_VERSION),
             available_releases: initial_releases,
             worker_tx,
@@ -1104,6 +1118,13 @@ impl App {
         let Some(live) = roblox_config::read_live_game_xml_settings() else {
             return;
         };
+        self.apply_live_xml_settings(live, force);
+    }
+
+    fn apply_live_xml_settings(&mut self, live: roblox_config::LiveGameXmlSettings, force: bool) {
+        if self.is_sandboxed() {
+            return;
+        }
         let mtime_changed =
             live.modified_epoch_secs > 0 && live.modified_epoch_secs != self.last_seen_xml_mtime;
         if !force && !mtime_changed {
@@ -1316,6 +1337,47 @@ impl App {
         self.push_log(if is_error { "Erro" } else { "Ação" }, msg, is_error);
     }
 
+    fn spawn_system_scan(&mut self, full: bool, force_xml: bool) {
+        if self.cli.demo_mode || self.scan_in_flight {
+            return;
+        }
+        self.scan_in_flight = true;
+        let now = get_time();
+        self.last_scan_time = now;
+        if full {
+            self.last_full_scan_time = now;
+        }
+        let sandboxed = self.is_sandboxed();
+        let tx = self.worker_tx.clone();
+        thread::spawn(move || {
+            let installs = if full {
+                Some(win_engine::find_roblox_installs())
+            } else {
+                None
+            };
+            let instances = win_engine::enumerate_roblox_instances();
+            let disk_shift_lock = if full && !sandboxed {
+                Some(roblox_config::read_disk_shift_lock_enabled())
+            } else {
+                None
+            };
+            let live_xml = if (full || force_xml) && !sandboxed {
+                roblox_config::read_live_game_xml_settings()
+            } else {
+                None
+            };
+            let _ = tx.send(WorkerMsg::SystemScanDone {
+                full,
+                installs,
+                instances,
+                disk_shift_lock,
+                live_xml,
+                force_xml,
+            });
+            macroquad::window::miniquad::window::schedule_update();
+        });
+    }
+
     fn refresh_system(&mut self) {
         if self.cli.demo_mode {
             self.last_full_scan_time = get_time();
@@ -1336,9 +1398,14 @@ impl App {
             self.last_scan_time = get_time();
             return;
         }
-        let prev_count = self.instances.len();
-        self.instances = win_engine::enumerate_roblox_instances();
+        let instances = win_engine::enumerate_roblox_instances();
         self.last_scan_time = get_time();
+        self.apply_scanned_instances(instances);
+    }
+
+    fn apply_scanned_instances(&mut self, instances: Vec<RunningInstance>) {
+        let prev_count = self.instances.len();
+        self.instances = instances;
 
         if !self.is_automated() && self.instances.len() != prev_count {
             let n = self.instances.len();
@@ -2635,6 +2702,27 @@ impl App {
                         }
                     }
                 }
+                WorkerMsg::SystemScanDone {
+                    full,
+                    installs,
+                    instances,
+                    disk_shift_lock,
+                    live_xml,
+                    force_xml,
+                } => {
+                    self.scan_in_flight = false;
+                    if let Some(list) = installs {
+                        self.installs = list;
+                    }
+                    if let Some(sl) = disk_shift_lock {
+                        self.disk_shift_lock = sl;
+                    }
+                    if let Some(live) = live_xml {
+                        self.apply_live_xml_settings(live, force_xml);
+                    }
+                    let _ = full;
+                    self.apply_scanned_instances(instances);
+                }
             }
         }
     }
@@ -2663,9 +2751,9 @@ impl App {
                 2.5
             };
             if now - self.last_full_scan_time >= 60.0 {
-                self.refresh_system();
+                self.spawn_system_scan(true, false);
             } else if now - self.last_scan_time >= fast_scan_interval {
-                self.refresh_instances_fast();
+                self.spawn_system_scan(false, false);
             }
             if !self.avatar_refresh_in_flight && now - self.last_avatar_refresh_time >= 600.0 {
                 self.refresh_all_avatars(false);
@@ -2797,6 +2885,10 @@ impl App {
             }
             if self.active_tab != prev_tab {
                 self.tab_scroll = 0.0;
+                if self.active_tab == Tab::RobloxConfig {
+                    self.spawn_system_scan(false, true);
+                }
+                macroquad::window::miniquad::window::schedule_update();
             }
         }
     }
@@ -3118,8 +3210,9 @@ impl App {
                 self.tab_scroll = 0.0;
                 bg_ui.active_input = None;
                 if tab == Tab::RobloxConfig {
-                    self.sync_from_live_roblox_xml(true);
+                    self.spawn_system_scan(false, true);
                 }
+                macroquad::window::miniquad::window::schedule_update();
             }
             self.hud_items_drawn += 1;
             nav_y += 50.0;
@@ -7908,14 +8001,29 @@ impl App {
             Theme::TEXT_MUTED,
             true,
         );
-        let preview_val = roblox_config::build_fastflags_map(
-            None,
-            &self.state.roblox_settings,
-            &self.state.fps_settings,
+        let ff_key = format!(
+            "{:?}:{}:{}:{}:{}:{}:{}:{}",
+            self.state.roblox_settings.renderer,
+            self.state.roblox_settings.disable_shadows,
+            self.state.roblox_settings.low_textures,
+            self.state.roblox_settings.disable_post_fx,
+            self.state.roblox_settings.disable_telemetry,
+            self.state.fps_settings.enabled,
+            self.state.fps_settings.target_fps,
+            self.state.fps_settings.unlock_above_240
         );
-        let preview_str = serde_json::to_string_pretty(&preview_val).unwrap_or_default();
+        if self.fastflags_preview_key != ff_key {
+            let preview_val = roblox_config::build_fastflags_map(
+                None,
+                &self.state.roblox_settings,
+                &self.state.fps_settings,
+            );
+            self.fastflags_preview_json =
+                serde_json::to_string_pretty(&preview_val).unwrap_or_default();
+            self.fastflags_preview_key = ff_key;
+        }
         let mut ly = prev_r.y + 36.0;
-        for line in preview_str.lines() {
+        for line in self.fastflags_preview_json.lines() {
             if ly > prev_r.y + prev_r.h - 10.0 {
                 break;
             }
@@ -13672,10 +13780,7 @@ impl App {
         // System info summary box
         let info_r = Rect::new(lx, sy, lw, 54.0);
         draw_card(info_r, Theme::BG_INPUT, Theme::BORDER);
-        let is_portable = std::env::current_exe()
-            .ok()
-            .and_then(|p| p.parent().map(|d| d.join("portable.flag").is_file()))
-            .unwrap_or(false);
+        let is_portable = updater::is_portable_mode();
         fonts.text("Versão Instalada:", info_r.x + 12.0, info_r.y + 21.0, 12, Theme::TEXT_SECONDARY, false);
         fonts.text(&ver_badge, info_r.x + 148.0, info_r.y + 21.0, 12, Theme::CYAN, true);
         fonts.text("Modo de Armazenamento:", info_r.x + 12.0, info_r.y + 41.0, 12, Theme::TEXT_SECONDARY, false);
@@ -14742,6 +14847,7 @@ async fn async_main() {
             app.minimized_startup_applied = true;
             win_engine::hide_own_window_to_tray();
         }
+        fonts.poll_async_loads();
         if fonts.lang != app.state.app_settings.language.resolved() {
             fonts.set_language(app.state.app_settings.language);
         }

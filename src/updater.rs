@@ -2,6 +2,7 @@ use serde::Deserialize;
 use std::fs;
 use std::io::Read;
 use std::path::{Path, PathBuf};
+use std::sync::OnceLock;
 use std::time::Duration;
 
 #[cfg(windows)]
@@ -10,7 +11,7 @@ use std::os::windows::process::CommandExt;
 #[cfg(windows)]
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 
-pub const APP_VERSION: &str = "1.0.0";
+pub const APP_VERSION: &str = "1.0.1";
 
 #[derive(Debug, Clone)]
 pub struct ReleaseInfo {
@@ -51,10 +52,13 @@ struct GhRelease {
 }
 
 pub fn is_portable_mode() -> bool {
-    std::env::current_exe()
-        .ok()
-        .and_then(|p| p.parent().map(|d| d.join("portable.flag").is_file()))
-        .unwrap_or(false)
+    static PORTABLE: OnceLock<bool> = OnceLock::new();
+    *PORTABLE.get_or_init(|| {
+        std::env::current_exe()
+            .ok()
+            .and_then(|p| p.parent().map(|d| d.join("portable.flag").is_file()))
+            .unwrap_or(false)
+    })
 }
 
 pub fn parse_semver(tag: &str) -> (u32, u32, u32) {

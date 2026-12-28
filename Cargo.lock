@@ -476,7 +476,7 @@ dependencies = [
 
 [[package]]
 name = "rbx_multi_manager"
-version = "0.1.0"
+version = "1.0.1"
 dependencies = [
  "macroquad",
  "png",
