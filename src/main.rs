@@ -250,7 +250,7 @@ enum WorkerMsg {
         manual: bool,
     },
     UpdateInstallDone {
-        result: Result<String, String>,
+        result: Result<updater::InstallOutcome, String>,
     },
 }
 
@@ -368,6 +368,7 @@ struct App {
     input_github_repo: String,
     update_checking: bool,
     update_downloading: bool,
+    pending_update_exit: bool,
     update_status_text: String,
     available_releases: Vec<updater::ReleaseInfo>,
     worker_tx: Sender<WorkerMsg>,
@@ -959,6 +960,7 @@ impl App {
             input_github_repo: initial_github_repo,
             update_checking: false,
             update_downloading: false,
+            pending_update_exit: false,
             update_status_text: format!("v{}", updater::APP_VERSION),
             available_releases: initial_releases,
             worker_tx,
@@ -2620,9 +2622,12 @@ impl App {
                 WorkerMsg::UpdateInstallDone { result } => {
                     self.update_downloading = false;
                     match result {
-                        Ok(msg) => {
-                            self.update_status_text = msg.clone();
-                            self.notify(&msg, false);
+                        Ok(outcome) => {
+                            self.update_status_text = outcome.message.clone();
+                            self.notify(&outcome.message, false);
+                            if outcome.should_exit {
+                                self.pending_update_exit = true;
+                            }
                         }
                         Err(e) => {
                             self.update_status_text = e.clone();
@@ -14746,6 +14751,9 @@ async fn async_main() {
 
         let dt = get_frame_time() as f64;
         app.update_timers(dt);
+        if app.pending_update_exit {
+            break;
+        }
         if !app.is_automated() {
             app.handle_shortcuts();
         }
@@ -14831,6 +14839,10 @@ async fn async_main() {
 
         next_frame().await;
     }
+
+    drop(app);
+    std::thread::sleep(std::time::Duration::from_millis(200));
+    std::process::exit(0);
 }
 
 fn main() {

@@ -1,14 +1,12 @@
 <div align="center">
 
-<p>
-  <a href="README.md"><img src="docs/assets/lang-en-inactive.svg" alt="English" height="34" /></a>&nbsp;&nbsp;<a href="README.pt.md"><img src="docs/assets/lang-pt-active.svg" alt="Português" height="34" /></a>
-</p>
-
-<br />
-
 <img src="docs/assets/logo.svg" alt="Logótipo RbxMulti Manager" width="84" height="84" />
 
 # RbxMulti Manager
+
+<p>
+  <a href="README.md"><img src="docs/assets/lang-en-inactive.svg" alt="English" height="34" /></a>&nbsp;&nbsp;<a href="README.pt.md"><img src="docs/assets/lang-pt-active.svg" alt="Português" height="34" /></a>
+</p>
 
 ### Gestor Multi-Instância de Roblox para Windows — Gratuito, Open-Source e Sem Injeção
 
