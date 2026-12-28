@@ -1,0 +1,16 @@
+# Rust build & binaries
+/target/
+*.exe
+*.pdb
+*.lnk
+
+# Release / distribution folders
+/RbxMultiManager-Instalavel/
+/RbxMultiManager-Portatil/
+/RbxMultiSensors/
+
+# Local runtime data & backups
+/data/
+*.bak
+*.tmp
+*.zip

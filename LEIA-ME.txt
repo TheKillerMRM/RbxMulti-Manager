@@ -1,0 +1,12 @@
+﻿RbxMultiManager
+===============
+
+Como usar:
+- Clique duas vezes em RbxMultiManager.exe para abrir o programa (versão otimizada com uso mínimo de GPU/CPU em repouso).
+- Na aba "Contas & Login", clique em "+ Adicionar Conta" para entrar no site oficial do Roblox e capturar automaticamente foto de perfil, ID, nome e sessão.
+- Em cada conta, use o botão "Eco" para ativar o Modo Económico AFK num clique ou "Config" para personalizar FPS, resolução (360x240 até 1920x1080), gráficos, API gráfica, baixo uso de CPU/GPU e Anti-AFK individualmente.
+- Use as setas ao lado de cada conta para reorganizar a ordem para cima ou para baixo.
+- Na aba "Multi-Instância", gerencie e organize várias janelas do Roblox ao mesmo tempo.
+- Use as abas "Limitador FPS", "Config Roblox" (incluindo presets de resolução geral) e "Anti-AFK" para configurar desempenho e evitar desconexão por inatividade.
+
+O código-fonte completo do projeto também está incluído nesta pasta (Cargo.toml, pasta src e pasta vendor).
