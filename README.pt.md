@@ -10,9 +10,9 @@
 ### Gestor Multi-Instância de Roblox para Windows — Gratuito, Open-Source e Sem Injeção
 
 <p>
-  <img src="https://img.shields.io/github/v/release/TheKillerMRM/RbxMulti-Manager?style=flat-square&color=10b981&label=Release" alt="Última Release" />
-  <img src="https://img.shields.io/github/downloads/TheKillerMRM/RbxMulti-Manager/total?style=flat-square&color=38bdf8&label=Downloads" alt="Total de Downloads" />
-  <img src="https://img.shields.io/badge/Licen%C3%A7a-MIT-a855f7?style=flat-square" alt="Licença MIT" />
+  <a href="https://github.com/TheKillerMRM/RbxMulti-Manager/releases/latest"><img src="https://img.shields.io/github/v/release/TheKillerMRM/RbxMulti-Manager?style=flat-square&color=10b981&label=Release&cacheSeconds=300" alt="Última Release" /></a>
+  <a href="https://github.com/TheKillerMRM/RbxMulti-Manager/releases"><img src="https://img.shields.io/github/downloads/TheKillerMRM/RbxMulti-Manager/total?style=flat-square&color=38bdf8&label=Downloads&cacheSeconds=300" alt="Total de Downloads" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/Licen%C3%A7a-MIT-a855f7?style=flat-square" alt="Licença MIT" /></a>
   <img src="https://img.shields.io/badge/C%C3%B3digo%20Aberto-100%25-22c55e?style=flat-square" alt="100% Código Aberto" />
   <img src="https://img.shields.io/badge/Plataforma-Windows%2010%2F11-0078D6?style=flat-square&logo=windows&logoColor=white" alt="Windows 10/11" />
   <img src="https://img.shields.io/badge/Feito%20em-Rust-dea584?style=flat-square&logo=rust&logoColor=black" alt="Rust" />

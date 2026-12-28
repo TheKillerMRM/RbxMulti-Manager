@@ -10,9 +10,9 @@
 ### Free, Open-Source & Zero-Injection Multi-Instance Roblox Manager for Windows
 
 <p>
-  <img src="https://img.shields.io/github/v/release/TheKillerMRM/RbxMulti-Manager?style=flat-square&color=10b981&label=Release" alt="Latest Release" />
-  <img src="https://img.shields.io/github/downloads/TheKillerMRM/RbxMulti-Manager/total?style=flat-square&color=38bdf8&label=Downloads" alt="Total Downloads" />
-  <img src="https://img.shields.io/badge/License-MIT-a855f7?style=flat-square" alt="MIT License" />
+  <a href="https://github.com/TheKillerMRM/RbxMulti-Manager/releases/latest"><img src="https://img.shields.io/github/v/release/TheKillerMRM/RbxMulti-Manager?style=flat-square&color=10b981&label=Release&cacheSeconds=300" alt="Latest Release" /></a>
+  <a href="https://github.com/TheKillerMRM/RbxMulti-Manager/releases"><img src="https://img.shields.io/github/downloads/TheKillerMRM/RbxMulti-Manager/total?style=flat-square&color=38bdf8&label=Downloads&cacheSeconds=300" alt="Total Downloads" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-a855f7?style=flat-square" alt="MIT License" /></a>
   <img src="https://img.shields.io/badge/Open%20Source-100%25-22c55e?style=flat-square" alt="100% Open Source" />
   <img src="https://img.shields.io/badge/Platform-Windows%2010%2F11-0078D6?style=flat-square&logo=windows&logoColor=white" alt="Windows 10/11" />
   <img src="https://img.shields.io/badge/Built%20with-Rust-dea584?style=flat-square&logo=rust&logoColor=black" alt="Rust" />
