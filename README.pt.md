@@ -1,23 +1,27 @@
 <div align="center">
 
 <p>
-  <a href="README.md"><img src="https://img.shields.io/badge/Language-🇺🇸_English-1e293b?style=for-the-badge" alt="English" /></a>
-  <a href="README.pt.md"><img src="https://img.shields.io/badge/Idioma-🇵🇹_Português-0ea5e9?style=for-the-badge" alt="Português" /></a>
+  <a href="README.md"><img src="docs/assets/lang-en-inactive.svg" alt="English" height="34" /></a>&nbsp;&nbsp;<a href="README.pt.md"><img src="docs/assets/lang-pt-active.svg" alt="Português" height="34" /></a>
 </p>
+
+<br />
+
+<img src="docs/assets/logo.svg" alt="Logótipo RbxMulti Manager" width="84" height="84" />
 
 # RbxMulti Manager
 
 ### Gestor Multi-Instância de Roblox para Windows — Gratuito, Open-Source e Sem Injeção
 
 <p>
-  <a href="https://github.com/TheKillerMRM/RbxMulti-Manager/releases/latest"><img src="https://img.shields.io/github/v/release/TheKillerMRM/RbxMulti-Manager?style=flat-square&color=10b981&label=Release&cacheSeconds=300" alt="Última Release" /></a>
-  <a href="https://github.com/TheKillerMRM/RbxMulti-Manager/releases"><img src="https://img.shields.io/github/downloads/TheKillerMRM/RbxMulti-Manager/total?style=flat-square&color=38bdf8&label=Downloads&cacheSeconds=300" alt="Total de Downloads" /></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/Licen%C3%A7a-MIT-a855f7?style=flat-square" alt="Licença MIT" /></a>
-  <img src="https://img.shields.io/badge/C%C3%B3digo%20Aberto-100%25-22c55e?style=flat-square" alt="100% Código Aberto" />
-  <img src="https://img.shields.io/badge/Plataforma-Windows%2010%2F11-0078D6?style=flat-square&logo=windows&logoColor=white" alt="Windows 10/11" />
-  <img src="https://img.shields.io/badge/Feito%20em-Rust-dea584?style=flat-square&logo=rust&logoColor=black" alt="Rust" />
-  <img src="https://img.shields.io/badge/Custo-100%25%20Gratuito%20%7C%20Sem%20Chaves-10b981?style=flat-square" alt="100% Gratuito, Sem Chaves" />
-  <img src="https://img.shields.io/badge/Seguran%C3%A7a-Zero%20Inje%C3%A7%C3%A3o%20DLL-6366f1?style=flat-square" alt="Zero Injeção DLL" />
+  <a href="https://github.com/TheKillerMRM/RbxMulti-Manager/releases/latest"><img src="https://img.shields.io/github/v/release/TheKillerMRM/RbxMulti-Manager?style=flat&labelColor=1e293b&color=10b981&label=Release&logo=github&logoColor=white&cacheSeconds=300" alt="Última Release" /></a>
+  <a href="https://github.com/TheKillerMRM/RbxMulti-Manager/releases"><img src="https://img.shields.io/github/downloads/TheKillerMRM/RbxMulti-Manager/total?style=flat&labelColor=1e293b&color=38bdf8&label=Downloads&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNiAxNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjEuOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNOCAydjhtMCAwbC0zLTNtMyAzbDMtM00zIDEzaDEwIi8%2BPC9zdmc%2B&cacheSeconds=300" alt="Total de Downloads" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/Licen%C3%A7a-MIT-8b5cf6?style=flat&labelColor=1e293b&logo=opensourceinitiative&logoColor=white" alt="Licença MIT" /></a>
+  <img src="https://img.shields.io/badge/C%C3%B3digo_Aberto-100%25-22c55e?style=flat&labelColor=1e293b&logo=git&logoColor=white" alt="100% Código Aberto" />
+  <br />
+  <img src="https://img.shields.io/badge/Plataforma-Windows_10%2F11-0ea5e9?style=flat&labelColor=1e293b&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNiAxNiIgZmlsbD0iI2ZmZiI%2BPHBhdGggZD0iTTEgMWg2LjV2Ni41SDF6bTcuNSAwSDE1djYuNUg4LjV6TTEgOC41aDYuNVYxNUgxem03LjUgMEgxNVYxNUg4LjV6Ii8%2BPC9zdmc%2B" alt="Windows 10/11" />
+  <img src="https://img.shields.io/badge/Feito_em-Rust-ea580c?style=flat&labelColor=1e293b&logo=rust&logoColor=white" alt="Feito em Rust" />
+  <img src="https://img.shields.io/badge/Custo-100%25_Gratuito_%E2%80%A2_Sem_Chaves-14b8a6?style=flat&labelColor=1e293b&logo=roblox&logoColor=white" alt="100% Gratuito, Sem Chaves" />
+  <img src="https://img.shields.io/badge/Seguran%C3%A7a-Zero_Inje%C3%A7%C3%A3o_DLL-6366f1?style=flat&labelColor=1e293b&logo=adguard&logoColor=white" alt="Zero Injeção DLL" />
 </p>
 
 <p>

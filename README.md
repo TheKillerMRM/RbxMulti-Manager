@@ -1,23 +1,27 @@
 <div align="center">
 
 <p>
-  <a href="README.md"><img src="https://img.shields.io/badge/Language-🇺🇸_English-0ea5e9?style=for-the-badge" alt="English" /></a>
-  <a href="README.pt.md"><img src="https://img.shields.io/badge/Idioma-🇵🇹_Português-1e293b?style=for-the-badge" alt="Português" /></a>
+  <a href="README.md"><img src="docs/assets/lang-en-active.svg" alt="English" height="34" /></a>&nbsp;&nbsp;<a href="README.pt.md"><img src="docs/assets/lang-pt-inactive.svg" alt="Português" height="34" /></a>
 </p>
+
+<br />
+
+<img src="docs/assets/logo.svg" alt="RbxMulti Manager Logo" width="84" height="84" />
 
 # RbxMulti Manager
 
 ### Free, Open-Source & Zero-Injection Multi-Instance Roblox Manager for Windows
 
 <p>
-  <a href="https://github.com/TheKillerMRM/RbxMulti-Manager/releases/latest"><img src="https://img.shields.io/github/v/release/TheKillerMRM/RbxMulti-Manager?style=flat-square&color=10b981&label=Release&cacheSeconds=300" alt="Latest Release" /></a>
-  <a href="https://github.com/TheKillerMRM/RbxMulti-Manager/releases"><img src="https://img.shields.io/github/downloads/TheKillerMRM/RbxMulti-Manager/total?style=flat-square&color=38bdf8&label=Downloads&cacheSeconds=300" alt="Total Downloads" /></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-a855f7?style=flat-square" alt="MIT License" /></a>
-  <img src="https://img.shields.io/badge/Open%20Source-100%25-22c55e?style=flat-square" alt="100% Open Source" />
-  <img src="https://img.shields.io/badge/Platform-Windows%2010%2F11-0078D6?style=flat-square&logo=windows&logoColor=white" alt="Windows 10/11" />
-  <img src="https://img.shields.io/badge/Built%20with-Rust-dea584?style=flat-square&logo=rust&logoColor=black" alt="Rust" />
-  <img src="https://img.shields.io/badge/Cost-100%25%20Free%20%7C%20No%20Keys-10b981?style=flat-square" alt="100% Free, No Key Systems" />
-  <img src="https://img.shields.io/badge/Safety-Zero%20DLL%20Injection-6366f1?style=flat-square" alt="Zero DLL Injection" />
+  <a href="https://github.com/TheKillerMRM/RbxMulti-Manager/releases/latest"><img src="https://img.shields.io/github/v/release/TheKillerMRM/RbxMulti-Manager?style=flat&labelColor=1e293b&color=10b981&label=Release&logo=github&logoColor=white&cacheSeconds=300" alt="Latest Release" /></a>
+  <a href="https://github.com/TheKillerMRM/RbxMulti-Manager/releases"><img src="https://img.shields.io/github/downloads/TheKillerMRM/RbxMulti-Manager/total?style=flat&labelColor=1e293b&color=38bdf8&label=Downloads&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNiAxNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjEuOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNOCAydjhtMCAwbC0zLTNtMyAzbDMtM00zIDEzaDEwIi8%2BPC9zdmc%2B&cacheSeconds=300" alt="Total Downloads" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-8b5cf6?style=flat&labelColor=1e293b&logo=opensourceinitiative&logoColor=white" alt="MIT License" /></a>
+  <img src="https://img.shields.io/badge/Open_Source-100%25-22c55e?style=flat&labelColor=1e293b&logo=git&logoColor=white" alt="100% Open Source" />
+  <br />
+  <img src="https://img.shields.io/badge/Platform-Windows_10%2F11-0ea5e9?style=flat&labelColor=1e293b&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNiAxNiIgZmlsbD0iI2ZmZiI%2BPHBhdGggZD0iTTEgMWg2LjV2Ni41SDF6bTcuNSAwSDE1djYuNUg4LjV6TTEgOC41aDYuNVYxNUgxem03LjUgMEgxNVYxNUg4LjV6Ii8%2BPC9zdmc%2B" alt="Windows 10/11" />
+  <img src="https://img.shields.io/badge/Built_with-Rust-ea580c?style=flat&labelColor=1e293b&logo=rust&logoColor=white" alt="Built with Rust" />
+  <img src="https://img.shields.io/badge/Cost-100%25_Free_%E2%80%A2_No_Keys-14b8a6?style=flat&labelColor=1e293b&logo=roblox&logoColor=white" alt="100% Free, No Key Systems" />
+  <img src="https://img.shields.io/badge/Safety-Zero_DLL_Injection-6366f1?style=flat&labelColor=1e293b&logo=adguard&logoColor=white" alt="Zero DLL Injection" />
 </p>
 
 <p>
