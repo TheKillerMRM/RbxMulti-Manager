@@ -85,25 +85,53 @@ pub fn fetch_github_releases(repo: &str) -> Result<Vec<ReleaseInfo>, String> {
             let raw: Vec<GhRelease> = r
                 .into_json()
                 .map_err(|e| format!("Erro ao ler releases do GitHub: {}", e))?;
+            let is_portable = std::env::current_exe()
+                .ok()
+                .and_then(|p| p.parent().map(|d| d.join("portable.flag").is_file()))
+                .unwrap_or(false);
             let mut out = Vec::new();
             for gh in raw.into_iter().filter(|g| !g.draft) {
-                let best_asset = gh
-                    .assets
-                    .iter()
-                    .find(|a| {
-                        let l = a.name.to_ascii_lowercase();
-                        l.ends_with(".exe") && l.contains("setup")
-                    })
-                    .or_else(|| {
-                        gh.assets
-                            .iter()
-                            .find(|a| a.name.to_ascii_lowercase().ends_with(".exe"))
-                    })
-                    .or_else(|| {
-                        gh.assets
-                            .iter()
-                            .find(|a| a.name.to_ascii_lowercase().ends_with(".zip"))
-                    });
+                let best_asset = if is_portable {
+                    gh.assets
+                        .iter()
+                        .find(|a| {
+                            let l = a.name.to_ascii_lowercase();
+                            l.ends_with(".exe") && !l.contains("setup")
+                        })
+                        .or_else(|| {
+                            gh.assets.iter().find(|a| {
+                                let l = a.name.to_ascii_lowercase();
+                                l.ends_with(".zip") && (l.contains("port") || l.contains("rbx"))
+                            })
+                        })
+                        .or_else(|| {
+                            gh.assets
+                                .iter()
+                                .find(|a| a.name.to_ascii_lowercase().ends_with(".exe"))
+                        })
+                        .or_else(|| {
+                            gh.assets
+                                .iter()
+                                .find(|a| a.name.to_ascii_lowercase().ends_with(".zip"))
+                        })
+                } else {
+                    gh.assets
+                        .iter()
+                        .find(|a| {
+                            let l = a.name.to_ascii_lowercase();
+                            l.ends_with(".exe") && l.contains("setup")
+                        })
+                        .or_else(|| {
+                            gh.assets
+                                .iter()
+                                .find(|a| a.name.to_ascii_lowercase().ends_with(".exe"))
+                        })
+                        .or_else(|| {
+                            gh.assets
+                                .iter()
+                                .find(|a| a.name.to_ascii_lowercase().ends_with(".zip"))
+                        })
+                };
                 let date = gh
                     .published_at
                     .as_deref()

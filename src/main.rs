@@ -706,7 +706,7 @@ fn build_demo_showcase_state() -> (PersistedState, Vec<RunningInstance>, HashMap
             pid: 41024,
             hwnd: 900101,
             title: "Roblox".to_string(),
-            exe_path: r"C:\Users\Demo\AppData\Local\Roblox\Versions\version-demo\RobloxPlayerBeta.exe".to_string(),
+            exe_path: r"C:\Users\Player\AppData\Local\Roblox\Versions\version-7a4f92c8e10b4d2a\RobloxPlayerBeta.exe".to_string(),
             linked_account: Some("NovaBloxMain".to_string()),
             low_priority: false,
         },
@@ -714,7 +714,7 @@ fn build_demo_showcase_state() -> (PersistedState, Vec<RunningInstance>, HashMap
             pid: 41892,
             hwnd: 900102,
             title: "Roblox".to_string(),
-            exe_path: r"C:\Users\Demo\AppData\Local\Roblox\Versions\version-demo\RobloxPlayerBeta.exe".to_string(),
+            exe_path: r"C:\Users\Player\AppData\Local\Roblox\Versions\version-7a4f92c8e10b4d2a\RobloxPlayerBeta.exe".to_string(),
             linked_account: Some("FarmBot_Alpha".to_string()),
             low_priority: true,
         },
@@ -722,7 +722,7 @@ fn build_demo_showcase_state() -> (PersistedState, Vec<RunningInstance>, HashMap
             pid: 42310,
             hwnd: 900103,
             title: "Roblox".to_string(),
-            exe_path: r"C:\Users\Demo\AppData\Local\Roblox\Versions\version-demo\RobloxPlayerBeta.exe".to_string(),
+            exe_path: r"C:\Users\Player\AppData\Local\Roblox\Versions\version-7a4f92c8e10b4d2a\RobloxPlayerBeta.exe".to_string(),
             linked_account: Some("AFK_Miner01".to_string()),
             low_priority: true,
         },
@@ -766,7 +766,7 @@ impl App {
                     published_at: "2026-12-28".to_string(),
                     download_url: None,
                     asset_name: Some("RbxMultiManager-Setup.exe".to_string()),
-                    html_url: "https://github.com/AxiomLabsPT/RbxMulti-Manager/releases".to_string(),
+                    html_url: "https://github.com/TheKillerMRM/RbxMulti-Manager/releases".to_string(),
                 },
                 updater::ReleaseInfo {
                     tag: "v1.0.0".to_string(),
@@ -774,7 +774,7 @@ impl App {
                     published_at: "2026-12-20".to_string(),
                     download_url: None,
                     asset_name: Some("RbxMultiManager-Setup.exe".to_string()),
-                    html_url: "https://github.com/AxiomLabsPT/RbxMulti-Manager/releases".to_string(),
+                    html_url: "https://github.com/TheKillerMRM/RbxMulti-Manager/releases".to_string(),
                 },
             ]
         } else {
@@ -793,7 +793,15 @@ impl App {
         init_draft.override_sensitivity = true;
         let initial_profile_name = state.perf_settings.active_profile.clone();
 
-        let installs = win_engine::find_roblox_installs();
+        let installs = if demo {
+            vec![RobloxInstall {
+                version_name: "version-7a4f92c8e10b4d2a".to_string(),
+                exe_path: r"C:\Users\Player\AppData\Local\Roblox\Versions\version-7a4f92c8e10b4d2a\RobloxPlayerBeta.exe".to_string(),
+                dir_path: r"C:\Users\Player\AppData\Local\Roblox\Versions\version-7a4f92c8e10b4d2a".to_string(),
+            }]
+        } else {
+            win_engine::find_roblox_installs()
+        };
         let instances = if demo {
             demo_instances
         } else {
@@ -1769,7 +1777,7 @@ impl App {
                             pid,
                             hwnd: 900200 + self.instances.len() as isize,
                             title: "Roblox".to_string(),
-                            exe_path: r"C:\Users\Demo\AppData\Local\Roblox\Versions\version-demo\RobloxPlayerBeta.exe".to_string(),
+                            exe_path: r"C:\Users\Player\AppData\Local\Roblox\Versions\version-7a4f92c8e10b4d2a\RobloxPlayerBeta.exe".to_string(),
                             linked_account: Some(acc.username.clone()),
                             low_priority: acc.profile.eco_mode || acc.profile.low_cpu_mode,
                         });
@@ -5518,9 +5526,16 @@ impl App {
                 }
             }
             if button(ui, fonts, Rect::new(list_r.x + 36.0 + bw * 3.0, r2y, bw, 28.0), "Exportar", Theme::INDIGO, false) {
-                match storage::export_accounts_safe(&self.state) {
-                    Ok(p) => self.notify(&format!("Backup exportado: {}", p), false),
-                    Err(e) => self.notify(&e, true),
+                if self.cli.demo_mode {
+                    self.notify(
+                        r"Backup exportado: C:\Users\Player\AppData\Roaming\RbxMultiManager\accounts_backup.json",
+                        false,
+                    );
+                } else {
+                    match storage::export_accounts_safe(&self.state) {
+                        Ok(p) => self.notify(&format!("Backup exportado: {}", p), false),
+                        Err(e) => self.notify(&e, true),
+                    }
                 }
             }
             draw_line(
@@ -5582,9 +5597,16 @@ impl App {
             }
             let exp_r = Rect::new(list_r.x + list_r.w - 122.0, tb_y, 108.0, 32.0);
             if button(ui, fonts, exp_r, "Exportar", Theme::INDIGO, false) {
-                match storage::export_accounts_safe(&self.state) {
-                    Ok(p) => self.notify(&format!("Backup exportado: {}", p), false),
-                    Err(e) => self.notify(&e, true),
+                if self.cli.demo_mode {
+                    self.notify(
+                        r"Backup exportado: C:\Users\Player\AppData\Roaming\RbxMultiManager\accounts_backup.json",
+                        false,
+                    );
+                } else {
+                    match storage::export_accounts_safe(&self.state) {
+                        Ok(p) => self.notify(&format!("Backup exportado: {}", p), false),
+                        Err(e) => self.notify(&e, true),
+                    }
                 }
             }
 
@@ -13752,7 +13774,7 @@ impl App {
             fonts,
             "app_github_repo",
             Rect::new(rx, ry + 18.0, rw, 30.0),
-            "AxiomLabsPT/RbxMulti-Manager",
+            "TheKillerMRM/RbxMulti-Manager",
             &mut self.input_github_repo,
             false,
             clip,

@@ -2337,7 +2337,7 @@ pub struct AppSettings {
 }
 
 fn default_github_repo() -> String {
-    "AxiomLabsPT/RbxMulti-Manager".to_string()
+    "TheKillerMRM/RbxMulti-Manager".to_string()
 }
 
 impl Default for AppSettings {

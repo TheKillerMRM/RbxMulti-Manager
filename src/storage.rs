@@ -194,6 +194,14 @@ pub fn load_state() -> PersistedState {
                     };
                 }
             }
+            if st.app_settings.github_repo.trim().is_empty()
+                || st
+                    .app_settings
+                    .github_repo
+                    .eq_ignore_ascii_case("AxiomLabsPT/RbxMulti-Manager")
+            {
+                st.app_settings.github_repo = "TheKillerMRM/RbxMulti-Manager".to_string();
+            }
             st
         }
         Err(_) => PersistedState::default(),
