@@ -437,22 +437,45 @@ impl UiState {
     }
 }
 
-/// Hardware OpenGL scissor clip in logical UI coordinates so scrollable lists never bleed outside cards.
+std::thread_local! {
+    static CLIP_STACK: std::cell::RefCell<Vec<(i32, i32, i32, i32)>> = const { std::cell::RefCell::new(Vec::new()) };
+}
+
+/// Hardware OpenGL scissor clip in logical UI coordinates (supports nesting by intersecting with parent clip).
 pub fn begin_clip(r: Rect, ui_scale: f32) {
     let dpi = screen_dpi_scale();
     let s = ui_scale * dpi;
-    let x = (r.x * s).floor().max(0.0) as i32;
-    let y = (r.y * s).floor().max(0.0) as i32;
-    let w = (r.w * s).ceil().max(1.0) as i32;
-    let h = (r.h * s).ceil().max(1.0) as i32;
+    let mut x1 = (r.x * s).floor().max(0.0) as i32;
+    let mut y1 = (r.y * s).floor().max(0.0) as i32;
+    let mut x2 = ((r.x + r.w) * s).ceil().max(x1 as f32 + 1.0) as i32;
+    let mut y2 = ((r.y + r.h) * s).ceil().max(y1 as f32 + 1.0) as i32;
+    let rect = CLIP_STACK.with(|st| {
+        let mut stack = st.borrow_mut();
+        if let Some(&(px, py, pw, ph)) = stack.last() {
+            x1 = x1.max(px);
+            y1 = y1.max(py);
+            x2 = x2.min(px + pw);
+            y2 = y2.min(py + ph);
+        }
+        let w = (x2 - x1).max(0);
+        let h = (y2 - y1).max(0);
+        let cur = (x1, y1, w, h);
+        stack.push(cur);
+        cur
+    });
     unsafe {
-        get_internal_gl().quad_gl.scissor(Some((x, y, w, h)));
+        get_internal_gl().quad_gl.scissor(Some(rect));
     }
 }
 
 pub fn end_clip() {
+    let prev = CLIP_STACK.with(|st| {
+        let mut stack = st.borrow_mut();
+        stack.pop();
+        stack.last().copied()
+    });
     unsafe {
-        get_internal_gl().quad_gl.scissor(None);
+        get_internal_gl().quad_gl.scissor(prev);
     }
 }
 

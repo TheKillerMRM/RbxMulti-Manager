@@ -322,6 +322,8 @@ struct App {
     active_input: Option<String>,
     accounts_scroll: f32,
     accounts_scrollbar_dragging: bool,
+    afk_windows_scroll: f32,
+    afk_windows_scrollbar_dragging: bool,
     tab_scroll: f32,
     tab_scrollbar_dragging: bool,
 
@@ -922,6 +924,8 @@ impl App {
             active_input: None,
             accounts_scroll: 0.0,
             accounts_scrollbar_dragging: false,
+            afk_windows_scroll: 0.0,
+            afk_windows_scrollbar_dragging: false,
             tab_scroll: 0.0,
             tab_scrollbar_dragging: false,
             last_wall_tick: Instant::now(),
@@ -10423,6 +10427,8 @@ impl App {
         );
 
         if self.instances.is_empty() {
+            self.afk_windows_scroll = 0.0;
+            self.afk_windows_scrollbar_dragging = false;
             fonts.text(
                 &truncate_for_width(
                     fonts,
@@ -10450,15 +10456,79 @@ impl App {
                 false,
             );
         } else {
-            let mut wy = win_r.y + 50.0;
+            let list_top = win_r.y + 48.0;
+            let list_h = (win_r.y + win_r.h - list_top - 8.0).max(40.0);
+            let row_h = 38.0;
+            let row_step = 44.0;
+            let total_h = (self.instances.len() as f32) * row_step - (row_step - row_h);
+            let max_scroll = (total_h - list_h).max(0.0);
+            let list_viewport = Rect::new(win_r.x + 2.0, list_top - 2.0, win_r.w - 4.0, list_h + 4.0);
+
+            if max_scroll > 1.0 && ui.hovered(list_viewport) && ui.scroll_delta.abs() > 0.001 {
+                self.afk_windows_scroll =
+                    (self.afk_windows_scroll - ui.scroll_delta * 46.0).clamp(0.0, max_scroll);
+                // Consume wheel scroll so the outer tab doesn't scroll simultaneously
+                ui.scroll_delta = 0.0;
+            } else {
+                self.afk_windows_scroll = self.afk_windows_scroll.min(max_scroll);
+            }
+
+            let has_sb = max_scroll > 1.0;
+            let sb_pad = if has_sb { 12.0 } else { 0.0 };
+            if has_sb {
+                let track_r = Rect::new(win_r.x + win_r.w - 11.0, list_top, 6.0, list_h);
+                let vis_ratio = (list_h / total_h.max(1.0)).clamp(0.12, 1.0);
+                let thumb_h = (track_r.h * vis_ratio).max(24.0).min(track_r.h);
+                let hit_r = Rect::new(track_r.x - 5.0, track_r.y, track_r.w + 10.0, track_r.h);
+                if !ui.mouse_down {
+                    self.afk_windows_scrollbar_dragging = false;
+                } else if ui.clicked && ui.hovered(hit_r) {
+                    self.afk_windows_scrollbar_dragging = true;
+                }
+                if self.afk_windows_scrollbar_dragging {
+                    let denom = (track_r.h - thumb_h).max(1.0);
+                    let frac = ((ui.mouse.y - track_r.y - thumb_h * 0.5) / denom).clamp(0.0, 1.0);
+                    self.afk_windows_scroll = frac * max_scroll;
+                }
+                let s_frac = (self.afk_windows_scroll / max_scroll).clamp(0.0, 1.0);
+                let thumb_y = track_r.y + s_frac * (track_r.h - thumb_h);
+                let sb_hov = self.afk_windows_scrollbar_dragging || ui.hovered(hit_r);
+                draw_rounded_rect(track_r, 3.0, Color::new(0.10, 0.14, 0.22, 0.70));
+                let thumb_col = if self.afk_windows_scrollbar_dragging {
+                    Theme::AMBER
+                } else if sb_hov {
+                    Theme::mix(Theme::TEXT_MUTED, Theme::AMBER, 0.60)
+                } else {
+                    Color::new(0.32, 0.42, 0.58, 0.80)
+                };
+                draw_rounded_rect(Rect::new(track_r.x, thumb_y, track_r.w, thumb_h), 3.0, thumb_col);
+            } else {
+                self.afk_windows_scrollbar_dragging = false;
+            }
+
+            let clip_r = Rect::new(
+                win_r.x + 2.0,
+                list_top - 1.0,
+                (win_r.w - 4.0 - sb_pad).max(1.0),
+                (list_h + 2.0).max(1.0),
+            );
+            let mut win_ui = ui.clipped_to(clip_r);
+            begin_clip(clip_r, ui.scale);
+
+            let mut wy = list_top - self.afk_windows_scroll;
             let mut toggle_pid: Option<u32> = None;
             let mut cycle_preset_pid: Option<u32> = None;
             let mut highlight_target: Option<(u32, isize, String, String)> = None;
 
             for inst in &self.instances {
-                if wy + 40.0 > win_r.y + win_r.h - 8.0 {
+                if wy + row_h < list_top - 2.0 {
+                    wy += row_step;
+                    continue;
+                }
+                if wy > list_top + list_h + 2.0 {
                     break;
                 }
+                let ui = &mut win_ui;
                 let enabled_for_win = !self.afk_disabled_pids.contains(&inst.pid);
                 let is_hl = self.is_window_highlighted(inst.pid);
                 let sched_opt = self.afk_window_timers.get(&inst.pid);
@@ -10467,7 +10537,7 @@ impl App {
                     .unwrap_or(WindowRangePreset::Global);
                 let rem_s = sched_opt.map(|s| s.remaining_secs.max(0.0) as u32);
 
-                let rr = Rect::new(win_r.x + 12.0, wy, win_r.w - 24.0, 38.0);
+                let rr = Rect::new(win_r.x + 12.0, wy, (win_r.w - 24.0 - sb_pad).max(120.0), row_h);
                 let bd = if is_hl {
                     Theme::EMERALD
                 } else if enabled_for_win {
@@ -10594,8 +10664,9 @@ impl App {
                     toggle_pid = Some(inst.pid);
                 }
 
-                wy += 44.0;
+                wy += row_step;
             }
+            end_clip();
 
             if let Some((pid, hwnd, short_lbl, badge_lbl)) = highlight_target {
                 win_engine::highlight_and_focus_window(hwnd, &badge_lbl);
