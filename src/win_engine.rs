@@ -1494,6 +1494,141 @@ pub fn tile_roblox_windows(_instances: &[RunningInstance]) -> usize {
 }
 
 #[cfg(windows)]
+pub fn minimize_all_roblox_windows(instances: &[RunningInstance]) -> usize {
+    use windows_sys::Win32::Foundation::HWND;
+    use windows_sys::Win32::UI::WindowsAndMessaging::{ShowWindow, SW_MINIMIZE};
+
+    let mut count = 0usize;
+    for inst in instances {
+        if inst.hwnd != 0 {
+            unsafe {
+                ShowWindow(inst.hwnd as HWND, SW_MINIMIZE);
+            }
+            count += 1;
+        }
+    }
+    count
+}
+
+#[cfg(not(windows))]
+pub fn minimize_all_roblox_windows(_instances: &[RunningInstance]) -> usize {
+    0
+}
+
+#[cfg(windows)]
+pub fn restore_all_roblox_windows(instances: &[RunningInstance]) -> usize {
+    use windows_sys::Win32::Foundation::HWND;
+    use windows_sys::Win32::UI::WindowsAndMessaging::{ShowWindow, SW_RESTORE};
+
+    let mut count = 0usize;
+    for inst in instances {
+        if inst.hwnd != 0 {
+            unsafe {
+                ShowWindow(inst.hwnd as HWND, SW_RESTORE);
+            }
+            count += 1;
+        }
+    }
+    count
+}
+
+#[cfg(not(windows))]
+pub fn restore_all_roblox_windows(_instances: &[RunningInstance]) -> usize {
+    0
+}
+
+#[cfg(windows)]
+pub fn minimize_window(hwnd_val: isize) {
+    use windows_sys::Win32::Foundation::HWND;
+    use windows_sys::Win32::UI::WindowsAndMessaging::{ShowWindow, SW_MINIMIZE};
+
+    if hwnd_val != 0 {
+        unsafe {
+            ShowWindow(hwnd_val as HWND, SW_MINIMIZE);
+        }
+    }
+}
+
+#[cfg(not(windows))]
+pub fn minimize_window(_hwnd_val: isize) {}
+
+pub fn resize_all_roblox_windows(instances: &[RunningInstance], width: i32, height: i32) -> usize {
+    let mut count = 0usize;
+    for inst in instances {
+        if inst.hwnd != 0 && set_window_resolution(inst.hwnd, width, height) {
+            count += 1;
+        }
+    }
+    count
+}
+
+/// Mutes or unmutes a specific process's Windows WASAPI audio session(s) without affecting other apps.
+#[cfg(windows)]
+pub fn set_process_audio_mute(target_pid: u32, mute: bool) -> bool {
+    if target_pid == 0 {
+        return false;
+    }
+    use windows::core::Interface;
+    use windows::Win32::Media::Audio::{
+        eMultimedia, eRender, IAudioSessionControl2, IAudioSessionManager2, IMMDeviceEnumerator,
+        ISimpleAudioVolume, MMDeviceEnumerator,
+    };
+    use windows::Win32::System::Com::{
+        CoCreateInstance, CoInitializeEx, CoUninitialize, CLSCTX_ALL, COINIT_MULTITHREADED,
+    };
+
+    unsafe {
+        let hr_init = CoInitializeEx(None, COINIT_MULTITHREADED);
+        let should_uninit = hr_init.is_ok();
+        let mut updated = false;
+
+        if let Ok(enumerator) =
+            CoCreateInstance::<_, IMMDeviceEnumerator>(&MMDeviceEnumerator, None, CLSCTX_ALL)
+        {
+            if let Ok(device) = enumerator.GetDefaultAudioEndpoint(eRender, eMultimedia) {
+                if let Ok(mgr) = device.Activate::<IAudioSessionManager2>(CLSCTX_ALL, None) {
+                    if let Ok(sessions) = mgr.GetSessionEnumerator() {
+                        if let Ok(count) = sessions.GetCount() {
+                            for i in 0..count {
+                                if let Ok(ctrl) = sessions.GetSession(i) {
+                                    if let Ok(ctrl2) = ctrl.cast::<IAudioSessionControl2>() {
+                                        if let Ok(pid) = ctrl2.GetProcessId() {
+                                            if pid == target_pid {
+                                                if let Ok(vol) = ctrl.cast::<ISimpleAudioVolume>() {
+                                                    let _ = vol.SetMute(mute, std::ptr::null());
+                                                    if mute {
+                                                        let _ = vol
+                                                            .SetMasterVolume(0.0, std::ptr::null());
+                                                    } else {
+                                                        let _ = vol
+                                                            .SetMasterVolume(1.0, std::ptr::null());
+                                                    }
+                                                    updated = true;
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        if should_uninit {
+            CoUninitialize();
+        }
+        updated
+    }
+}
+
+#[cfg(not(windows))]
+pub fn set_process_audio_mute(_target_pid: u32, _mute: bool) -> bool {
+    false
+}
+
+#[cfg(windows)]
 pub fn is_f8_pressed_global() -> bool {
     use std::sync::atomic::{AtomicBool, Ordering};
     use windows_sys::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VK_F8};

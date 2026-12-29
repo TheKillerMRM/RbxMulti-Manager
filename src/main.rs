@@ -25,10 +25,10 @@ use std::sync::Arc;
 use std::thread;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use ui::{
-    arrow_button, avatar_color_for, bars_to_sensitivity, button, decode_circular_avatar_texture,
-    draw_brand_icon, draw_card, draw_pill, draw_rounded_rect, sensitivity_to_bars, slider_f32,
-    soft_button, step_bars_control, text_input, toggle_switch, truncate_for_width,
-    volume_bars_control, Theme, UiFonts, UiState,
+    arrow_button, avatar_color_for, bars_to_sensitivity, begin_clip, button,
+    decode_circular_avatar_texture, draw_brand_icon, draw_card, draw_pill, draw_rounded_rect,
+    end_clip, sensitivity_to_bars, slider_f32, soft_button, step_bars_control, text_input,
+    toggle_switch, truncate_for_width, volume_bars_control, Theme, UiFonts, UiState,
 };
 use win_engine::MultiInstanceLock;
 
@@ -321,6 +321,7 @@ struct App {
     group_filter_idx: usize,
     active_input: Option<String>,
     accounts_scroll: f32,
+    accounts_scrollbar_dragging: bool,
     tab_scroll: f32,
     tab_scrollbar_dragging: bool,
 
@@ -920,6 +921,7 @@ impl App {
             group_filter_idx: 0,
             active_input: None,
             accounts_scroll: 0.0,
+            accounts_scrollbar_dragging: false,
             tab_scroll: 0.0,
             tab_scrollbar_dragging: false,
             last_wall_tick: Instant::now(),
@@ -2050,12 +2052,18 @@ impl App {
             let any_ff = to_launch
                 .iter()
                 .any(|j| j.override_fastflags || j.override_fps || j.ultra_eco);
+            let all_muted = !to_launch.is_empty()
+                && to_launch
+                    .iter()
+                    .all(|j| j.eco_mode || (j.override_volume && j.roblox_cfg.master_volume <= 0.01));
             let any_disk_override =
                 any_graphics || any_volume || any_sensitivity || any_fps || any_extras || any_ff;
             // Only restore temporary XML overrides after launch for Eco AFK or multi-account batches.
             // When launching a single non-Eco account whose Volume/Sensitivity/Graphics the user
             // explicitly modified in RbxMulti, keep their intentional edit persisted on disk!
+            // If every launched account is Eco/AFK muted, keep MasterVolume = 0.00 persisted so Roblox never resets it.
             let should_restore_xml = multi_launch || any_eco;
+            let restore_volume_after = should_restore_xml && any_volume && !all_muted;
             let disk_backup = if any_disk_override {
                 Some(roblox_config::capture_launch_disk_backup(&installs_clone))
             } else {
@@ -2111,6 +2119,22 @@ impl App {
                     if pid > 0 && (item.eco_mode || item.low_cpu) {
                         let _ = win_engine::apply_process_eco_mode(pid, item.eco_mode, item.low_cpu);
                     }
+                    let want_mute =
+                        item.eco_mode || (item.override_volume && item.roblox_cfg.master_volume <= 0.01);
+                    if pid > 0 && want_mute {
+                        // Mute the new Roblox instance's Windows audio session as soon as it initializes audio
+                        thread::spawn(move || {
+                            for delay_s in [3u64, 4, 5, 6] {
+                                thread::sleep(Duration::from_secs(delay_s));
+                                if !win_engine::is_process_alive(pid) {
+                                    break;
+                                }
+                                if win_engine::set_process_audio_mute(pid, true) {
+                                    break;
+                                }
+                            }
+                        });
+                    }
                 }
                 let _ = tx.send(WorkerMsg::LaunchResult {
                     account_id: item.account_id,
@@ -2121,12 +2145,12 @@ impl App {
             }
             if let Some(backup) = disk_backup {
                 if should_restore_xml || any_ff {
-                    thread::sleep(Duration::from_secs(5));
+                    thread::sleep(Duration::from_secs(10));
                     roblox_config::restore_launch_disk_backup(
                         &installs_clone,
                         &backup,
                         should_restore_xml && any_graphics,
-                        should_restore_xml && any_volume,
+                        restore_volume_after,
                         should_restore_xml && any_sensitivity,
                         should_restore_xml && any_fps,
                         any_ff,
@@ -2942,6 +2966,7 @@ impl App {
                 clear_requested: false,
                 scroll_delta: 0.0,
                 time: real_ui.time,
+                scale: real_ui.scale,
             }
         } else {
             UiState {
@@ -2955,6 +2980,7 @@ impl App {
                 clear_requested: real_ui.clear_requested,
                 scroll_delta: real_ui.scroll_delta,
                 time: real_ui.time,
+                scale: real_ui.scale,
             }
         };
 
@@ -2981,6 +3007,7 @@ impl App {
                 clear_requested: bg_ui.clear_requested,
                 scroll_delta: 0.0,
                 time: bg_ui.time,
+                scale: bg_ui.scale,
             }
         } else {
             UiState {
@@ -2994,9 +3021,14 @@ impl App {
                 clear_requested: bg_ui.clear_requested,
                 scroll_delta: bg_ui.scroll_delta,
                 time: bg_ui.time,
+                scale: bg_ui.scale,
             }
         };
 
+        begin_clip(
+            Rect::new(sidebar_w, topbar_h, (w - sidebar_w).max(1.0), (h - topbar_h).max(1.0)),
+            ui_scale,
+        );
         let total_content_h = match self.active_tab {
             Tab::Accounts => {
                 self.draw_accounts_tab(&mut content_ui, fonts, content_view, clip_text.as_deref());
@@ -3057,6 +3089,7 @@ impl App {
                 self.draw_app_settings_tab(&mut content_ui, fonts, scrolled, clip_text.as_deref())
             }
         };
+        end_clip();
 
         if self.active_tab != Tab::Accounts {
             let max_tab_scroll = (total_content_h - content_view.h).max(0.0);
@@ -3531,6 +3564,34 @@ impl App {
         }
     }
 
+    fn is_afk_profile(name: Option<&str>, prof: &AccountProfile) -> bool {
+        if prof.eco_mode {
+            return true;
+        }
+        name.map(|n| n.to_ascii_lowercase().contains("afk"))
+            .unwrap_or(false)
+    }
+
+    fn apply_volume_zero_on_disk(&mut self) {
+        if self.is_sandboxed() {
+            return;
+        }
+        let mut rbx = self.state.roblox_settings.clone();
+        rbx.master_volume = 0.0;
+        let _ = roblox_config::apply_account_launch_config_selective(
+            &self.installs,
+            &rbx,
+            &self.state.fps_settings,
+            false,
+            false,
+            false,
+            true,
+            false,
+            false,
+        );
+        self.live_game_xml.master_volume = Some(0.0);
+    }
+
     fn apply_saved_profile_to_account(&mut self, acc_idx: usize, saved: &SavedConfigProfile) {
         let Some(acc) = self.state.accounts.get_mut(acc_idx) else {
             return;
@@ -3541,6 +3602,13 @@ impl App {
             prof.auto_place_id = keep_place;
         }
         prof.applied_profile_name = Some(saved.name.clone());
+        let is_afk = Self::is_afk_profile(Some(&saved.name), &prof);
+        if is_afk {
+            prof.mute_audio = true;
+            prof.override_volume = true;
+            prof.master_volume = 0.0;
+        }
+        let want_mute = prof.mute_audio || prof.eco_mode || prof.master_volume <= 0.01;
         let want_hud = prof.perf_overlay;
         acc.profile = prof;
         acc.custom_fps = saved.custom_fps;
@@ -3560,6 +3628,9 @@ impl App {
         }
 
         if !self.is_sandboxed() {
+            if want_mute {
+                self.apply_volume_zero_on_disk();
+            }
             if let Some(&pid) = self.running_pids.get(&acc_id) {
                 if want_hud {
                     self.perf_overlay_disabled_pids.remove(&pid);
@@ -3567,6 +3638,7 @@ impl App {
                     self.perf_overlay_pids.remove(&pid);
                 }
                 let _ = win_engine::apply_process_eco_mode(pid, eco, low_cpu);
+                let _ = win_engine::set_process_audio_mute(pid, want_mute);
                 if let Some((rw, rh)) = eff_res.dimensions() {
                     if let Some(inst) = self.instances.iter().find(|i| i.pid == pid) {
                         if win_engine::set_window_resolution(inst.hwnd, rw, rh) {
@@ -3849,12 +3921,19 @@ impl App {
         if let Some(bid) = picked_builtin {
             let keep_place = self.state.accounts[acc_idx].profile.auto_place_id.clone();
             let keep_hud = self.state.accounts[acc_idx].profile.perf_overlay;
+            let acc_id_sel = self.state.accounts[acc_idx].id.clone();
             match bid {
                 0 => {
                     self.state.accounts[acc_idx].profile = AccountProfile::default();
                     self.state.accounts[acc_idx].profile.auto_place_id = keep_place;
                     self.state.accounts[acc_idx].profile.perf_overlay = keep_hud;
                     self.state.accounts[acc_idx].custom_fps = None;
+                    if !self.is_sandboxed() {
+                        if let Some(&pid) = self.running_pids.get(&acc_id_sel) {
+                            let _ = win_engine::apply_process_eco_mode(pid, false, false);
+                            let _ = win_engine::set_process_audio_mute(pid, false);
+                        }
+                    }
                     self.save_if_interactive();
                     self.notify(&format!("@{} voltou ao padrão global.", acc_name), false);
                 }
@@ -3862,11 +3941,29 @@ impl App {
                     self.state.accounts[acc_idx].profile = AccountProfile::eco_afk();
                     self.state.accounts[acc_idx].profile.auto_place_id = keep_place;
                     self.state.accounts[acc_idx].profile.perf_overlay = keep_hud;
+                    self.state.accounts[acc_idx].profile.mute_audio = true;
+                    self.state.accounts[acc_idx].profile.override_volume = true;
+                    self.state.accounts[acc_idx].profile.master_volume = 0.0;
                     self.state.accounts[acc_idx].custom_fps = Some(24);
                     self.state.accounts[acc_idx].anti_afk = true;
+                    self.apply_volume_zero_on_disk();
+                    if !self.is_sandboxed() {
+                        if let Some(&pid) = self.running_pids.get(&acc_id_sel) {
+                            let _ = win_engine::apply_process_eco_mode(pid, true, true);
+                            let _ = win_engine::set_process_audio_mute(pid, true);
+                            if let Some(inst) = self.instances.iter().find(|i| i.pid == pid) {
+                                if win_engine::set_window_resolution(inst.hwnd, 480, 320) {
+                                    self.resized_pids.insert(pid, (480, 320));
+                                }
+                            }
+                        }
+                    }
                     self.save_if_interactive();
                     self.notify(
-                        &format!("Perfil 'Eco AFK' (24 FPS • Vulkan) aplicado em @{}.", acc_name),
+                        &format!(
+                            "Perfil 'Eco AFK' (24 FPS • Vulkan • Volume 0) aplicado em @{}.",
+                            acc_name
+                        ),
                         false,
                     );
                 }
@@ -3876,6 +3973,12 @@ impl App {
                     self.state.accounts[acc_idx].profile.perf_overlay = keep_hud;
                     self.state.accounts[acc_idx].custom_fps = Some(30);
                     self.state.accounts[acc_idx].anti_afk = true;
+                    if !self.is_sandboxed() {
+                        if let Some(&pid) = self.running_pids.get(&acc_id_sel) {
+                            let _ = win_engine::apply_process_eco_mode(pid, false, true);
+                            let _ = win_engine::set_process_audio_mute(pid, false);
+                        }
+                    }
                     self.save_if_interactive();
                     self.notify(
                         &format!("Perfil 'Farm Leve' (30 FPS • Vulkan) aplicado em @{}.", acc_name),
@@ -5269,17 +5372,20 @@ impl App {
                     }
                 }
             }
-            // If this account already has a running process, immediately apply CPU/EcoQoS, resolution & AFK changes!
+            // If this account already has a running process, immediately apply CPU/EcoQoS, audio mute, resolution & AFK changes!
             if let Some(pid) = running_pid {
                 let acc = &self.state.accounts[acc_idx];
                 let eco = acc.profile.eco_mode;
                 let low_cpu = acc.profile.low_cpu_mode;
+                let want_mute =
+                    acc.profile.mute_audio || eco || (acc.profile.override_volume && acc.profile.master_volume <= 0.01);
                 let anti_afk = acc.anti_afk;
                 let eff_res = acc
                     .profile
                     .effective_resolution(self.state.roblox_settings.resolution);
-                if !self.is_automated() {
+                if !self.is_sandboxed() {
                     let _ = win_engine::apply_process_eco_mode(pid, eco, low_cpu);
+                    let _ = win_engine::set_process_audio_mute(pid, want_mute);
                     if let Some((rw, rh)) = eff_res.dimensions() {
                         if let Some(inst) = self.instances.iter().find(|i| i.pid == pid) {
                             if win_engine::set_window_resolution(inst.hwnd, rw, rh) {
@@ -5738,19 +5844,26 @@ impl App {
             .map(|(i, _)| i)
             .collect();
 
-        let rows_h = (list_r.y + list_r.h - rows_top - 10.0).max(60.0);
+        let rows_h = (list_r.y + list_r.h - rows_top - 10.0).max(40.0);
         let row_h = if compact { 98.0 } else { 64.0 };
         let row_gap = 8.0;
+        let viewport_r = Rect::new(list_r.x + 2.0, rows_top - 2.0, list_r.w - 4.0, rows_h + 4.0);
+        let total_rows_h = if matching.is_empty() {
+            0.0
+        } else {
+            (matching.len() as f32) * (row_h + row_gap) - row_gap
+        };
+        let max_scroll = (total_rows_h - rows_h).max(0.0);
 
-        if ui.hovered(Rect::new(list_r.x, rows_top, list_r.w, rows_h))
-            && ui.scroll_delta.abs() > 0.001
-        {
-            self.accounts_scroll = (self.accounts_scroll - ui.scroll_delta * 52.0).max(0.0);
+        if ui.hovered(viewport_r) && ui.scroll_delta.abs() > 0.001 {
+            self.accounts_scroll =
+                (self.accounts_scroll - ui.scroll_delta * 52.0).clamp(0.0, max_scroll);
+        } else {
+            self.accounts_scroll = self.accounts_scroll.min(max_scroll);
         }
-        let max_scroll = ((matching.len() as f32) * (row_h + row_gap) - rows_h).max(0.0);
-        self.accounts_scroll = self.accounts_scroll.min(max_scroll);
 
         if matching.is_empty() {
+            self.accounts_scrollbar_dragging = false;
             fonts.text(
                 &truncate_for_width(
                     fonts,
@@ -5767,6 +5880,40 @@ impl App {
             return;
         }
 
+        // Visible + draggable vertical scrollbar inside the Accounts card whenever accounts exceed viewport
+        let has_sb = max_scroll > 1.0;
+        let sb_pad = if has_sb { 14.0 } else { 0.0 };
+        if has_sb {
+            let track_r = Rect::new(list_r.x + list_r.w - 13.0, rows_top, 7.0, rows_h);
+            let visible_ratio = (rows_h / total_rows_h.max(1.0)).clamp(0.10, 1.0);
+            let thumb_h = (track_r.h * visible_ratio).max(28.0).min(track_r.h);
+            let hit_r = Rect::new(track_r.x - 5.0, track_r.y, track_r.w + 10.0, track_r.h);
+            if !ui.mouse_down {
+                self.accounts_scrollbar_dragging = false;
+            } else if ui.clicked && ui.hovered(hit_r) {
+                self.accounts_scrollbar_dragging = true;
+            }
+            if self.accounts_scrollbar_dragging {
+                let denom = (track_r.h - thumb_h).max(1.0);
+                let frac = ((ui.mouse.y - track_r.y - thumb_h * 0.5) / denom).clamp(0.0, 1.0);
+                self.accounts_scroll = frac * max_scroll;
+            }
+            let scroll_frac = (self.accounts_scroll / max_scroll).clamp(0.0, 1.0);
+            let thumb_y = track_r.y + scroll_frac * (track_r.h - thumb_h);
+            let sb_hov = self.accounts_scrollbar_dragging || ui.hovered(hit_r);
+            draw_rounded_rect(track_r, 3.5, Color::new(0.10, 0.14, 0.22, 0.70));
+            let thumb_col = if self.accounts_scrollbar_dragging {
+                Theme::CYAN
+            } else if sb_hov {
+                Theme::mix(Theme::TEXT_MUTED, Theme::CYAN, 0.55)
+            } else {
+                Color::new(0.32, 0.42, 0.58, 0.80)
+            };
+            draw_rounded_rect(Rect::new(track_r.x, thumb_y, track_r.w, thumb_h), 3.5, thumb_col);
+        } else {
+            self.accounts_scrollbar_dragging = false;
+        }
+
         let mut action_launch: Option<usize> = None;
         let mut action_relogin: Option<String> = None;
         let mut action_profile_picker: Option<String> = None;
@@ -5777,14 +5924,24 @@ impl App {
         let mut action_eco_pid: Option<(String, bool)> = None;
         let mut state_dirty = false;
 
+        let clip_r = Rect::new(
+            list_r.x + 2.0,
+            rows_top - 1.0,
+            (list_r.w - 4.0 - sb_pad).max(1.0),
+            (rows_h + 2.0).max(1.0),
+        );
+        let mut rows_ui = ui.clipped_to(clip_r);
+        begin_clip(clip_r, ui.scale);
+
         let total_matching = matching.len();
         for (vis_idx, acc_idx) in matching.iter().enumerate() {
             let y = rows_top + (vis_idx as f32) * (row_h + row_gap) - self.accounts_scroll;
-            if y + row_h < rows_top || y > list_r.y + list_r.h - 8.0 {
+            if y + row_h < rows_top - 2.0 || y > rows_top + rows_h + 2.0 {
                 continue;
             }
-            let row_r = Rect::new(list_r.x + 12.0, y, list_r.w - 24.0, row_h);
+            let row_r = Rect::new(list_r.x + 12.0, y, (list_r.w - 24.0 - sb_pad).max(160.0), row_h);
             let acc = &mut self.state.accounts[*acc_idx];
+            let ui = &mut rows_ui;
 
             let border = if acc.selected {
                 Theme::mix(Theme::BORDER, Theme::CYAN, 0.50)
@@ -6089,6 +6246,7 @@ impl App {
                 action_delete = Some(*acc_idx);
             }
         }
+        end_clip();
 
         if let Some((a, b)) = action_swap {
             if a < self.state.accounts.len() && b < self.state.accounts.len() {
@@ -6097,9 +6255,13 @@ impl App {
             }
         }
         if let Some((acc_id, turned_on)) = action_eco_pid {
+            if turned_on {
+                self.apply_volume_zero_on_disk();
+            }
             if let Some(&pid) = self.running_pids.get(&acc_id) {
-                if !self.is_automated() {
+                if !self.is_sandboxed() {
                     let _ = win_engine::apply_process_eco_mode(pid, turned_on, turned_on);
+                    let _ = win_engine::set_process_audio_mute(pid, turned_on);
                     if turned_on {
                         if let Some(inst) = self.instances.iter().find(|i| i.pid == pid) {
                             if win_engine::set_window_resolution(inst.hwnd, 480, 320) {
@@ -6112,7 +6274,7 @@ impl App {
             if let Some(acc) = self.state.accounts.iter().find(|a| a.id == acc_id) {
                 let msg = if turned_on {
                     format!(
-                        "Modo Económico AFK ativado em @{} (24 FPS, Vulkan, gráficos 1, baixo CPU/GPU).",
+                        "Modo Económico AFK ativado em @{} (24 FPS, Vulkan, volume 0, gráficos 1).",
                         acc.username
                     )
                 } else {
@@ -6190,8 +6352,8 @@ impl App {
     }
 
     fn draw_multi_instance_tab(&mut self, ui: &mut UiState, fonts: &UiFonts, area: Rect) -> f32 {
-        let compact = area.w < 700.0;
-        let hero_h = if compact { 216.0 } else { 152.0 };
+        let compact = area.w < 740.0;
+        let hero_h = if compact { 286.0 } else { 202.0 };
         let hero_r = Rect::new(area.x, area.y, area.w, hero_h);
         draw_card(
             hero_r,
@@ -6310,9 +6472,9 @@ impl App {
 
         let mut delay = self.state.launch_settings.stagger_delay_sec;
         let slider_r = if compact {
-            Rect::new(hero_r.x + 18.0, hero_r.y + 144.0, hero_r.w - 36.0, 44.0)
+            Rect::new(hero_r.x + 18.0, hero_r.y + 142.0, hero_r.w - 36.0, 42.0)
         } else {
-            Rect::new(hero_r.x + hero_r.w - 310.0, hero_r.y + 84.0, 290.0, 44.0)
+            Rect::new(hero_r.x + hero_r.w - 310.0, hero_r.y + 82.0, 290.0, 42.0)
         };
         if slider_f32(
             ui,
@@ -6329,8 +6491,79 @@ impl App {
             self.save_if_interactive();
         }
 
+        // Extra Multi-Instance options strip inside Hero Card
+        let opt_sep_y = if compact { hero_r.y + 194.0 } else { hero_r.y + 138.0 };
+        draw_line(
+            hero_r.x + 16.0,
+            opt_sep_y,
+            hero_r.x + hero_r.w - 16.0,
+            opt_sep_y,
+            1.0,
+            Theme::BORDER,
+        );
+        let mut opt_dirty = false;
+        if compact {
+            if toggle_switch(
+                ui,
+                fonts,
+                hero_r.x + 18.0,
+                opt_sep_y + 10.0,
+                hero_r.w - 36.0,
+                "Ativar automaticamente ao abrir",
+                None,
+                &mut self.state.launch_settings.auto_enable_mutex,
+                Theme::EMERALD,
+            ) {
+                opt_dirty = true;
+            }
+            if toggle_switch(
+                ui,
+                fonts,
+                hero_r.x + 18.0,
+                opt_sep_y + 46.0,
+                hero_r.w - 36.0,
+                "CPU baixa em segundo plano",
+                None,
+                &mut self.state.fps_settings.low_cpu_background,
+                Theme::AMBER,
+            ) {
+                opt_dirty = true;
+            }
+        } else {
+            let half_w = (hero_r.w - 56.0) * 0.5;
+            if toggle_switch(
+                ui,
+                fonts,
+                hero_r.x + 18.0,
+                opt_sep_y + 12.0,
+                half_w,
+                "Ativar automaticamente ao abrir",
+                Some("Habilita o mutex assim que o programa inicia"),
+                &mut self.state.launch_settings.auto_enable_mutex,
+                Theme::EMERALD,
+            ) {
+                opt_dirty = true;
+            }
+            if toggle_switch(
+                ui,
+                fonts,
+                hero_r.x + 38.0 + half_w,
+                opt_sep_y + 12.0,
+                half_w,
+                "CPU baixa em segundo plano",
+                Some("Reduz prioridade das janelas secundárias do Roblox"),
+                &mut self.state.fps_settings.low_cpu_background,
+                Theme::AMBER,
+            ) {
+                opt_dirty = true;
+            }
+        }
+        if opt_dirty {
+            self.save_if_interactive();
+        }
+
         let det_y = hero_r.y + hero_h + 12.0;
-        let det_h = if compact { 112.0 } else { 88.0 };
+        let det_h = if compact { 112.0 } else { 86.0 };
         let det_r = Rect::new(area.x, det_y, area.w, det_h);
         draw_card(det_r, Theme::BG_CARD, Theme::BORDER);
         fonts.text(
@@ -6374,7 +6607,7 @@ impl App {
         let rescan_r = if compact {
             Rect::new(det_r.x + 18.0, det_r.y + 66.0, det_r.w - 36.0, 32.0)
         } else {
-            Rect::new(det_r.x + det_r.w - 154.0, det_r.y + 26.0, 136.0, 34.0)
+            Rect::new(det_r.x + det_r.w - 154.0, det_r.y + 25.0, 136.0, 34.0)
         };
         if button(ui, fonts, rescan_r, "Reescanear", Theme::CYAN, false) {
             self.refresh_system();
@@ -6385,11 +6618,17 @@ impl App {
         }
 
         let run_y = det_r.y + det_h + 12.0;
-        let run_h = if compact {
-            (130.0 + self.instances.len() as f32 * 96.0).max(200.0)
+        let item_h = if compact { 86.0 } else { 52.0 };
+        let item_gap = 8.0;
+        let hdr_toolbar_h = if compact { 126.0 } else { 92.0 };
+        let natural_list_h = if self.instances.is_empty() {
+            96.0
         } else {
-            (area.y + area.h - run_y).max(180.0)
+            (self.instances.len() as f32) * (item_h + item_gap) + 18.0
         };
+        let min_fill_h = (area.y + area.h - run_y).max(240.0);
+        // Expand card naturally to hold all instances so tab scrolling reaches every single open account!
+        let run_h = (hdr_toolbar_h + natural_list_h).max(min_fill_h);
         let run_r = Rect::new(area.x, run_y, area.w, run_h);
         draw_card(run_r, Theme::BG_CARD, Theme::BORDER);
 
@@ -6397,45 +6636,106 @@ impl App {
             &truncate_for_width(
                 fonts,
                 &format!("Instâncias Roblox em Execução ({})", self.instances.len()),
-                if compact { run_r.w - 36.0 } else { run_r.w - 350.0 },
+                run_r.w - 160.0,
                 16,
             ),
             run_r.x + 18.0,
-            run_r.y + 28.0,
+            run_r.y + 26.0,
             16,
             Theme::TEXT_PRIMARY,
             true,
         );
-
-        let (tile_r, close_all_r, sep_y) = if compact {
-            let hw = (run_r.w - 44.0) * 0.5;
-            (
-                Rect::new(run_r.x + 18.0, run_r.y + 42.0, hw, 32.0),
-                Rect::new(run_r.x + 26.0 + hw, run_r.y + 42.0, hw, 32.0),
-                run_r.y + 84.0,
-            )
-        } else {
-            (
-                Rect::new(run_r.x + run_r.w - 322.0, run_r.y + 12.0, 174.0, 32.0),
-                Rect::new(run_r.x + run_r.w - 140.0, run_r.y + 12.0, 124.0, 32.0),
-                run_r.y + 52.0,
-            )
-        };
-
-        if button(ui, fonts, tile_r, "Organizar em Grade", Theme::CYAN, false) {
-            let n = win_engine::tile_roblox_windows(&self.instances);
-            self.notify(&format!("{} janela(s) organizada(s) na tela.", n), false);
-        }
+        let close_all_r = Rect::new(run_r.x + run_r.w - 134.0, run_r.y + 10.0, 118.0, 28.0);
         if button(ui, fonts, close_all_r, "Fechar Todas", Theme::ROSE, false) {
-            let pids: Vec<u32> = self.instances.iter().map(|i| i.pid).collect();
-            for pid in pids {
-                let _ = win_engine::close_instance(pid);
+            if self.cli.demo_mode {
+                self.notify("Modo demonstração: simulação de fechar todas as instâncias.", false);
+            } else {
+                let pids: Vec<u32> = self.instances.iter().map(|i| i.pid).collect();
+                for pid in pids {
+                    let _ = win_engine::close_instance(pid);
+                }
+                self.refresh_system();
+                self.notify(
+                    "Comando de encerramento enviado para todas as instâncias.",
+                    false,
+                );
             }
-            self.refresh_system();
-            self.notify(
-                "Comando de encerramento enviado para todas as instâncias.",
-                false,
+        }
+
+        // Batch Actions Toolbar: Tile | Minimize All | Restore All | Compact 480x320 | Low CPU All | Mute All
+        let tb_y = run_r.y + 46.0;
+        let sep_y = run_r.y + hdr_toolbar_h - 6.0;
+        let btn_defs: [(&str, Color, usize); 6] = [
+            ("Organizar em Grade", Theme::CYAN, 0),
+            ("Minimizar Todas", Theme::TEXT_SECONDARY, 1),
+            ("Restaurar Todas", Theme::EMERALD, 2),
+            ("Compactar 480x320", Theme::INDIGO, 3),
+            ("CPU Baixa Todas", Theme::AMBER, 4),
+            ("Silenciar Todas", Theme::ROSE, 5),
+        ];
+        let cols_tb = if compact { 3usize } else { 6usize };
+        let gap_tb = 6.0;
+        let bw_tb = (run_r.w - 36.0 - gap_tb * ((cols_tb - 1) as f32)) / (cols_tb as f32);
+        let mut batch_act: Option<usize> = None;
+        for (idx_b, (lbl, col, act_id)) in btn_defs.iter().enumerate() {
+            let r_i = idx_b / cols_tb;
+            let c_i = idx_b % cols_tb;
+            let br = Rect::new(
+                run_r.x + 18.0 + (c_i as f32) * (bw_tb + gap_tb),
+                tb_y + (r_i as f32) * 34.0,
+                bw_tb,
+                28.0,
             );
+            if button(ui, fonts, br, lbl, *col, false) {
+                batch_act = Some(*act_id);
+            }
+        }
+        if let Some(act_id) = batch_act {
+            if self.cli.demo_mode {
+                self.notify("Modo demonstração: ação em lote simulada com sucesso.", false);
+            } else {
+                match act_id {
+                    0 => {
+                        let n = win_engine::tile_roblox_windows(&self.instances);
+                        self.notify(&format!("{} janela(s) organizada(s) na tela.", n), false);
+                    }
+                    1 => {
+                        let n = win_engine::minimize_all_roblox_windows(&self.instances);
+                        self.notify(&format!("{} janela(s) minimizada(s).", n), false);
+                    }
+                    2 => {
+                        let n = win_engine::restore_all_roblox_windows(&self.instances);
+                        self.notify(&format!("{} janela(s) restaurada(s).", n), false);
+                    }
+                    3 => {
+                        let n = win_engine::resize_all_roblox_windows(&self.instances, 480, 320);
+                        for inst in &self.instances {
+                            self.resized_pids.insert(inst.pid, (480, 320));
+                        }
+                        self.notify(&format!("{} janela(s) compactada(s) em 480x320.", n), false);
+                    }
+                    4 => {
+                        let mut ok_n = 0usize;
+                        for inst in &self.instances {
+                            if win_engine::apply_process_eco_mode(inst.pid, false, true).is_ok() {
+                                ok_n += 1;
+                            }
+                        }
+                        self.refresh_system();
+                        self.notify(&format!("CPU baixa aplicada em {} instância(s).", ok_n), false);
+                    }
+                    _ => {
+                        let mut ok_n = 0usize;
+                        for inst in &self.instances {
+                            if win_engine::set_process_audio_mute(inst.pid, true) {
+                                ok_n += 1;
+                            }
+                        }
+                        self.apply_volume_zero_on_disk();
+                        self.notify(&format!("Áudio silenciado em {} instância(s).", ok_n), false);
+                    }
+                }
+            }
         }
 
         draw_line(
@@ -6477,14 +6777,12 @@ impl App {
         } else {
             let mut y = sep_y + 12.0;
             let mut close_pid: Option<u32> = None;
+            let mut min_hwnd: Option<(isize, String)> = None;
+            let mut mute_pid: Option<(u32, String)> = None;
             let mut toggle_prio: Option<(u32, bool)> = None;
             let mut highlight_target: Option<(u32, isize, String, String)> = None;
-            let item_h = if compact { 86.0 } else { 52.0 };
 
             for inst in &self.instances {
-                if !compact && y + item_h > run_r.y + run_r.h - 10.0 {
-                    break;
-                }
                 let is_hl = self.is_window_highlighted(inst.pid);
                 let rr = Rect::new(run_r.x + 14.0, y, run_r.w - 28.0, item_h);
                 draw_card(
@@ -6501,7 +6799,7 @@ impl App {
                 let lbl_w = if compact {
                     rr.w - 24.0
                 } else {
-                    (rr.w - 310.0).max(120.0)
+                    (rr.w - 420.0).max(120.0)
                 };
                 fonts.text(
                     &truncate_for_width(fonts, &inst_label, lbl_w, 14),
@@ -6520,19 +6818,23 @@ impl App {
                     false,
                 );
 
-                let (b_focus, b_prio, b_close) = if compact {
-                    let bw = (rr.w - 36.0) / 3.0;
+                let (b_focus, b_min, b_mute, b_prio, b_close) = if compact {
+                    let bw = (rr.w - 48.0) / 5.0;
                     let by = rr.y + 50.0;
                     (
                         Rect::new(rr.x + 12.0, by, bw, 28.0),
                         Rect::new(rr.x + 18.0 + bw, by, bw, 28.0),
                         Rect::new(rr.x + 24.0 + bw * 2.0, by, bw, 28.0),
+                        Rect::new(rr.x + 30.0 + bw * 3.0, by, bw, 28.0),
+                        Rect::new(rr.x + 36.0 + bw * 4.0, by, bw, 28.0),
                     )
                 } else {
-                    let bc = Rect::new(rr.x + rr.w - 84.0, rr.y + 10.0, 72.0, 32.0);
-                    let bp = Rect::new(bc.x - 118.0, rr.y + 10.0, 110.0, 32.0);
-                    let bf = Rect::new(bp.x - 94.0, rr.y + 10.0, 86.0, 32.0);
-                    (bf, bp, bc)
+                    let bc = Rect::new(rr.x + rr.w - 76.0, rr.y + 10.0, 64.0, 32.0);
+                    let bp = Rect::new(bc.x - 108.0, rr.y + 10.0, 102.0, 32.0);
+                    let bm = Rect::new(bp.x - 66.0, rr.y + 10.0, 60.0, 32.0);
+                    let bmin = Rect::new(bm.x - 60.0, rr.y + 10.0, 54.0, 32.0);
+                    let bf = Rect::new(bmin.x - 86.0, rr.y + 10.0, 80.0, 32.0);
+                    (bf, bmin, bm, bp, bc)
                 };
 
                 if button(
@@ -6546,9 +6848,15 @@ impl App {
                     highlight_target = Some((
                         inst.pid,
                         inst.hwnd,
-                        short_lbl,
+                        short_lbl.clone(),
                         self.window_badge_label(inst),
                     ));
+                }
+                if button(ui, fonts, b_min, "Min.", Theme::TEXT_SECONDARY, false) {
+                    min_hwnd = Some((inst.hwnd, short_lbl.clone()));
+                }
+                if button(ui, fonts, b_mute, "Mutar", Theme::INDIGO, false) {
+                    mute_pid = Some((inst.pid, short_lbl.clone()));
                 }
                 if button(
                     ui,
@@ -6567,7 +6875,7 @@ impl App {
                 if button(ui, fonts, b_close, "Fechar", Theme::ROSE, false) {
                     close_pid = Some(inst.pid);
                 }
-                y += item_h + 8.0;
+                y += item_h + item_gap;
             }
 
             if let Some((pid, hwnd, short_lbl, badge_lbl)) = highlight_target {
@@ -6578,23 +6886,46 @@ impl App {
                     false,
                 );
             }
+            if let Some((hwnd, short_lbl)) = min_hwnd {
+                if !self.cli.demo_mode {
+                    win_engine::minimize_window(hwnd);
+                }
+                self.notify(&format!("{} minimizada.", short_lbl), false);
+            }
+            if let Some((pid, short_lbl)) = mute_pid {
+                if !self.cli.demo_mode {
+                    let _ = win_engine::set_process_audio_mute(pid, true);
+                }
+                self.notify(&format!("Áudio de {} silenciado.", short_lbl), false);
+            }
 
             if let Some((pid, low)) = toggle_prio {
-                match win_engine::set_process_low_priority(pid, low) {
-                    Ok(_) => {
-                        self.refresh_system();
-                        self.notify("Prioridade de CPU ajustada.", false);
+                if self.cli.demo_mode {
+                    if let Some(inst) = self.instances.iter_mut().find(|i| i.pid == pid) {
+                        inst.low_priority = low;
                     }
-                    Err(e) => self.notify(&e, true),
+                    self.notify("Prioridade de CPU ajustada.", false);
+                } else {
+                    match win_engine::set_process_low_priority(pid, low) {
+                        Ok(_) => {
+                            self.refresh_system();
+                            self.notify("Prioridade de CPU ajustada.", false);
+                        }
+                        Err(e) => self.notify(&e, true),
+                    }
                 }
             }
             if let Some(pid) = close_pid {
-                match win_engine::close_instance(pid) {
-                    Ok(_) => {
-                        self.refresh_system();
-                        self.notify(&format!("Instância PID {} encerrada.", pid), false);
+                if self.cli.demo_mode {
+                    self.notify("Modo demonstração: encerramento simulado.", false);
+                } else {
+                    match win_engine::close_instance(pid) {
+                        Ok(_) => {
+                            self.refresh_system();
+                            self.notify(&format!("Instância PID {} encerrada.", pid), false);
+                        }
+                        Err(e) => self.notify(&e, true),
                     }
-                    Err(e) => self.notify(&e, true),
                 }
             }
         }
@@ -8103,6 +8434,10 @@ impl App {
         prof.override_volume = true;
         prof.override_sensitivity = true;
         prof.override_extras = true;
+        if Self::is_afk_profile(Some(&trimmed_name), &prof) {
+            prof.mute_audio = true;
+            prof.master_volume = 0.0;
+        }
         prof.auto_place_id = self.input_new_cfg_profile_place.trim().to_string();
         prof.applied_profile_name = Some(trimmed_name.clone());
         prof.compact_window = matches!(

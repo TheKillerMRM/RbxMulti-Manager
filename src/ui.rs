@@ -376,6 +376,7 @@ pub struct UiState {
     pub clear_requested: bool,
     pub scroll_delta: f32,
     pub time: f64,
+    pub scale: f32,
 }
 
 impl UiState {
@@ -408,11 +409,50 @@ impl UiState {
             clear_requested: ctrl && is_key_pressed(KeyCode::A),
             scroll_delta: wy,
             time,
+            scale,
         }
     }
 
     pub fn hovered(&self, r: Rect) -> bool {
         r.contains(self.mouse)
+    }
+
+    /// Returns a child UiState whose pointer is hidden when outside `viewport`,
+    /// preventing clipped scrolled items from receiving stray hovers or clicks.
+    pub fn clipped_to(&self, viewport: Rect) -> Self {
+        let inside = viewport.contains(self.mouse);
+        Self {
+            mouse: if inside { self.mouse } else { vec2(-9999.0, -9999.0) },
+            clicked: inside && self.clicked,
+            mouse_down: inside && self.mouse_down,
+            active_input: self.active_input.clone(),
+            typed_chars: self.typed_chars.clone(),
+            backspace: self.backspace,
+            paste_requested: self.paste_requested,
+            clear_requested: self.clear_requested,
+            scroll_delta: if inside { self.scroll_delta } else { 0.0 },
+            time: self.time,
+            scale: self.scale,
+        }
+    }
+}
+
+/// Hardware OpenGL scissor clip in logical UI coordinates so scrollable lists never bleed outside cards.
+pub fn begin_clip(r: Rect, ui_scale: f32) {
+    let dpi = screen_dpi_scale();
+    let s = ui_scale * dpi;
+    let x = (r.x * s).floor().max(0.0) as i32;
+    let y = (r.y * s).floor().max(0.0) as i32;
+    let w = (r.w * s).ceil().max(1.0) as i32;
+    let h = (r.h * s).ceil().max(1.0) as i32;
+    unsafe {
+        get_internal_gl().quad_gl.scissor(Some((x, y, w, h)));
+    }
+}
+
+pub fn end_clip() {
+    unsafe {
+        get_internal_gl().quad_gl.scissor(None);
     }
 }
 

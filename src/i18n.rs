@@ -261,7 +261,7 @@ const ROWS: &[TranslationRow] = &[
 
     // Performance tab
     TranslationRow { pt: "Monitor de Desempenho", en: "Performance Monitor", es: "Monitor de Rendimiento", zh: "性能监控", ja: "パフォーマンスモニター" },
-    TranslationRow { pt: "Painel & Contas", en: "Dashboard & Accounts", es: "Panel y Cuentas", zh: "面板与账号", ja: "パネル & アカウント" },
+    TranslationRow { pt: "Painel & Contas", en: "Dashboard", es: "Panel y Cuentas", zh: "面板与账号", ja: "パネル" },
     TranslationRow { pt: "Editor de Overlay", en: "Overlay Editor", es: "Editor de Overlay", zh: "悬浮窗编辑器", ja: "オーバーレイ編集" },
     TranslationRow { pt: "Monitor: ON", en: "Monitor: ON", es: "Monitor: ON", zh: "监控: 开启", ja: "モニター: ON" },
     TranslationRow { pt: "Monitor: OFF", en: "Monitor: OFF", es: "Monitor: OFF", zh: "监控: 关闭", ja: "モニター: OFF" },
@@ -320,6 +320,248 @@ const ROWS: &[TranslationRow] = &[
     TranslationRow { pt: "Escolher", en: "Select", es: "Elegir", zh: "选择", ja: "選択" },
     TranslationRow { pt: "Atual", en: "Current", es: "Actual", zh: "当前", ja: "現在" },
     TranslationRow { pt: "Desativar Atualizações", en: "Disable Updates", es: "Desactivar Actualizaciones", zh: "关闭更新", ja: "更新を無効化" },
+
+    // Multi-Instance tab (complete coverage)
+    TranslationRow { pt: "Motor de Múltiplas Instâncias do Roblox", en: "Roblox Multi-Instance Engine", es: "Motor de Múltiples Instancias de Roblox", zh: "Roblox 多开引擎", ja: "Roblox マルチインスタンスエンジン" },
+    TranslationRow { pt: "Mantém os handles de singleton no Windows para permitir várias contas abertas.", en: "Holds Windows singleton handles so multiple Roblox accounts can run at once.", es: "Mantiene los handles singleton en Windows para permitir varias cuentas abiertas.", zh: "保持 Windows 单例句柄以允许同时运行多个 Roblox 账号。", ja: "Windows のシングルトンハンドルを保持し、複数アカウントの同時起動を可能にします。" },
+    TranslationRow { pt: "Ative antes de iniciar a primeira instância do Roblox para evitar conflitos.", en: "Enable before launching the first Roblox instance to prevent conflicts.", es: "Actívalo antes de iniciar la primera instancia de Roblox para evitar conflictos.", zh: "请在启动第一个 Roblox 实例之前开启，以避免冲突。", ja: "競合を防ぐため、最初の Roblox を起動する前に有効にしてください。" },
+    TranslationRow { pt: "Intervalo entre contas ao abrir", en: "Delay between account launches", es: "Intervalo entre cuentas al abrir", zh: "账号启动间隔", ja: "アカウント起動間隔" },
+    TranslationRow { pt: "Cliente Roblox Detectado", en: "Detected Roblox Client", es: "Cliente Roblox Detectado", zh: "已检测到的 Roblox 客户端", ja: "検出された Roblox クライアント" },
+    TranslationRow { pt: "RobloxPlayerBeta.exe não encontrado automaticamente (usará protocolo).", en: "RobloxPlayerBeta.exe not found automatically (will use protocol launch).", es: "RobloxPlayerBeta.exe no encontrado automáticamente (usará protocolo).", zh: "未自动找到 RobloxPlayerBeta.exe（将使用协议启动）。", ja: "RobloxPlayerBeta.exe が見つかりません（プロトコルで起動します）。" },
+    TranslationRow { pt: "Reescanear", en: "Rescan", es: "Reescanear", zh: "重新扫描", ja: "再スキャン" },
+    TranslationRow { pt: "Organizar em Grade", en: "Tile in Grid", es: "Organizar en Cuadrícula", zh: "网格排列", ja: "グリッド整列" },
+    TranslationRow { pt: "Ativar automaticamente ao abrir", en: "Auto-enable on startup", es: "Activar automáticamente al abrir", zh: "启动时自动开启多开", ja: "起動時に自動で有効化" },
+    TranslationRow { pt: "Habilita o mutex assim que o programa inicia", en: "Enables the multi-instance mutex as soon as the app launches", es: "Activa el mutex en cuanto se abre el programa", zh: "打开程序时自动启用多开互斥锁", ja: "アプリ起動と同時にマルチ起動ロックを有効化" },
+    TranslationRow { pt: "CPU baixa em segundo plano", en: "Low background CPU", es: "CPU baja en segundo plano", zh: "后台窗口低 CPU 占用", ja: "バックグラウンド低 CPU" },
+    TranslationRow { pt: "Reduz prioridade das janelas secundárias do Roblox", en: "Lowers CPU priority on background Roblox windows", es: "Reduce la prioridad de las ventanas secundarias de Roblox", zh: "降低后台 Roblox 窗口的 CPU 优先级", ja: "バックグラウンドの Roblox 優先度を下げます" },
+    TranslationRow { pt: "Compactar 480x320", en: "Compact 480x320", es: "Compactar 480x320", zh: "缩放 480x320", ja: "480x320 縮小" },
+    TranslationRow { pt: "CPU Baixa Todas", en: "Low CPU All", es: "CPU Baja Todas", zh: "全部低 CPU", ja: "すべて低 CPU" },
+    TranslationRow { pt: "Silenciar Todas", en: "Mute All", es: "Silenciar Todas", zh: "全部静音", ja: "すべてミュート" },
+    TranslationRow { pt: "Min.", en: "Min.", es: "Min.", zh: "最小化", ja: "最小化" },
+    TranslationRow { pt: "Mutar", en: "Mute", es: "Silenc.", zh: "静音", ja: "ミュート" },
+    TranslationRow { pt: "Nenhuma janela RobloxPlayerBeta.exe aberta no momento.", en: "No RobloxPlayerBeta.exe windows are currently open.", es: "No hay ventanas de RobloxPlayerBeta.exe abiertas en este momento.", zh: "当前没有运行中的 RobloxPlayerBeta.exe 窗口。", ja: "現在開いている RobloxPlayerBeta.exe ウィンドウはありません。" },
+    TranslationRow { pt: "Selecione contas na aba 'Contas & Login' e clique em 'Abrir Selecionadas'.", en: "Select accounts in the 'Accounts & Login' tab and click 'Launch Selected'.", es: "Selecciona cuentas en 'Cuentas y Login' y haz clic en 'Abrir Seleccionadas'.", zh: "在“账号与登录”标签页选择账号并点击“启动所选”。", ja: "「アカウント」タブでアカウントを選び「選択を起動」をクリックしてください。" },
+    TranslationRow { pt: "Mostrar", en: "Show", es: "Mostrar", zh: "显示", ja: "表示" },
+    TranslationRow { pt: "Mostrando", en: "Showing", es: "Mostrando", zh: "显示中", ja: "表示中" },
+    TranslationRow { pt: "Ativa!", en: "Active!", es: "¡Activa!", zh: "已置顶!", ja: "表示中!" },
+    TranslationRow { pt: "CPU: Normal", en: "CPU: Normal", es: "CPU: Normal", zh: "CPU: 正常", ja: "CPU: 標準" },
+    TranslationRow { pt: "CPU: Baixa", en: "CPU: Low", es: "CPU: Baja", zh: "CPU: 低优先", ja: "CPU: 低優先" },
+    TranslationRow { pt: "Jogar", en: "Play", es: "Jugar", zh: "游玩", ja: "プレイ" },
+    TranslationRow { pt: "Usar", en: "Use", es: "Usar", zh: "使用", ja: "使用" },
+
+    // FPS Limiter tab (complete coverage)
+    TranslationRow { pt: "Limitador e Desbloqueador de FPS", en: "FPS Limiter & Unlocker", es: "Limitador y Desbloqueador de FPS", zh: "帧率限制与解锁器", ja: "FPS リミッター＆アンロッカー" },
+    TranslationRow { pt: "Define o limite de FPS no Roblox para economizar GPU/CPU ou liberar quadros.", en: "Sets the Roblox FPS cap to save GPU/CPU or unlock high framerates.", es: "Define el límite de FPS en Roblox para ahorrar GPU/CPU o desbloquear cuadros.", zh: "设置 Roblox 帧率上限以节省 GPU/CPU 或解锁更高帧率。", ja: "Roblox の FPS 上限を設定し、GPU/CPU 負荷の軽減や高フレームレート化を行います。" },
+    TranslationRow { pt: "Ativar Controle de FPS", en: "Enable FPS Control", es: "Activar Control de FPS", zh: "启用帧率控制", ja: "FPS 制御を有効化" },
+    TranslationRow { pt: "Aplica o limite alvo ao salvar nas configurações do Roblox", en: "Applies the target limit when saving Roblox settings", es: "Aplica el límite objetivo al guardar en la configuración de Roblox", zh: "保存 Roblox 设置时应用目标帧率上限", ja: "Roblox 設定の保存時に目標フレームレートを適用します" },
+    TranslationRow { pt: "ILIMITADO (999)", en: "UNLIMITED (999)", es: "ILIMITADO (999)", zh: "无限制 (999)", ja: "無制限 (999)" },
+    TranslationRow { pt: "Ajuste fino de FPS (5 a 240)", en: "Fine-tune FPS (5 to 240)", es: "Ajuste fino de FPS (5 a 240)", zh: "帧率微调 (5 至 240)", ja: "FPS 微調整 (5〜240)" },
+    TranslationRow { pt: "Presets Rápidos:", en: "Quick Presets:", es: "Presets Rápidos:", zh: "快速预设:", ja: "クイックプリセット:" },
+    TranslationRow { pt: "10 Eco AFK", en: "10 Eco AFK", es: "10 Eco AFK", zh: "10 省电挂机", ja: "10 エコAFK" },
+    TranslationRow { pt: "24 Leve", en: "24 Lite", es: "24 Ligero", zh: "24 轻量", ja: "24 軽量" },
+    TranslationRow { pt: "30 Multi", en: "30 Multi", es: "30 Multi", zh: "30 多开", ja: "30 マルチ" },
+    TranslationRow { pt: "60 Padrão", en: "60 Standard", es: "60 Estándar", zh: "60 标准", ja: "60 標準" },
+    TranslationRow { pt: "120 Fluido", en: "120 Smooth", es: "120 Fluido", zh: "120 流畅", ja: "120 滑らか" },
+    TranslationRow { pt: "Ilimitado", en: "Unlimited", es: "Ilimitado", zh: "无限制", ja: "無制限" },
+    TranslationRow { pt: "FPS Personalizado:", en: "Custom FPS:", es: "FPS Personalizado:", zh: "自定义帧率:", ja: "カスタム FPS:" },
+    TranslationRow { pt: "Digite (5 a 999)...", en: "Enter (5 to 999)...", es: "Escribe (5 a 999)...", zh: "输入 (5 至 999)...", ja: "入力 (5〜999)..." },
+    TranslationRow { pt: "Definir", en: "Set", es: "Definir", zh: "设置", ja: "設定" },
+    TranslationRow { pt: "Desbloquear teto acima de 240 FPS", en: "Unlock cap above 240 FPS", es: "Desbloquear límite sobre 240 FPS", zh: "解锁 240 FPS 以上上限", ja: "240 FPS 以上の上限を解除" },
+    TranslationRow { pt: "Define FFlagTaskSchedulerLimitTargetFpsTo2402 = false", en: "Sets FFlagTaskSchedulerLimitTargetFpsTo2402 = false", es: "Establece FFlagTaskSchedulerLimitTargetFpsTo2402 = false", zh: "设置 FFlagTaskSchedulerLimitTargetFpsTo2402 = false", ja: "FFlagTaskSchedulerLimitTargetFpsTo2402 = false を設定" },
+    TranslationRow { pt: "Prioridade de CPU reduzida em segundo plano", en: "Lower background CPU priority", es: "Prioridad de CPU reducida en segundo plano", zh: "降低后台窗口 CPU 优先级", ja: "バックグラウンドの CPU 優先度を低下" },
+    TranslationRow { pt: "Mantém janelas extras em BELOW_NORMAL sem afetar a janela ativa", en: "Keeps extra windows at BELOW_NORMAL without affecting the active window", es: "Mantiene ventanas extra en BELOW_NORMAL sin afectar la ventana activa", zh: "将多余窗口设为 BELOW_NORMAL，不影响当前活动窗口", ja: "アクティブウィンドウに影響せず他ウィンドウを BELOW_NORMAL に保ちます" },
+    TranslationRow { pt: "Aplicar Limite de FPS no Roblox Agora", en: "Apply FPS Limit to Roblox Now", es: "Aplicar Límite de FPS en Roblox Ahora", zh: "立即应用帧率上限到 Roblox", ja: "今すぐ Roblox に FPS 上限を適用" },
+    TranslationRow { pt: "Estimativa Ajustada ao Seu PC", en: "Estimate Tuned to Your PC", es: "Estimación Ajustada a tu PC", zh: "适配你电脑的负载估算", ja: "お使いの PC 向けの負荷推定" },
+    TranslationRow { pt: "FPS Real (ETW)", en: "Real FPS (ETW)", es: "FPS Real (ETW)", zh: "实时帧率 (ETW)", ja: "実測 FPS (ETW)" },
+    TranslationRow { pt: "Alvo de FPS", en: "Target FPS", es: "FPS Objetivo", zh: "目标帧率", ja: "目標 FPS" },
+    TranslationRow { pt: "• Em 'Contas -> Config', ajuste FPS individual por conta.", en: "• In 'Accounts -> Config', set individual FPS per account.", es: "• En 'Cuentas -> Config', ajusta FPS individual por cuenta.", zh: "• 在“账号 -> 设置”中可为每个账号单独调整帧率。", ja: "• 「アカウント -> 設定」でアカウント別の FPS を調整できます。" },
+
+    // Roblox Config & Profiles subtitles (complete coverage)
+    TranslationRow { pt: "Grava em ClientSettings\\ClientAppSettings.json preservando flags.", en: "Writes to ClientSettings\\ClientAppSettings.json while preserving existing flags.", es: "Guarda en ClientSettings\\ClientAppSettings.json preservando las flags.", zh: "写入 ClientSettings\\ClientAppSettings.json 并保留现有 Flags。", ja: "既存のフラグを保持しつつ ClientSettings\\ClientAppSettings.json に保存します。" },
+    TranslationRow { pt: "No arquivo do Roblox: ATIVO (ControlMode = 1)", en: "In Roblox config file: ACTIVE (ControlMode = 1)", es: "En el archivo de Roblox: ACTIVO (ControlMode = 1)", zh: "Roblox 配置文件中: 已启用 (ControlMode = 1)", ja: "Roblox 設定ファイル内: 有効 (ControlMode = 1)" },
+    TranslationRow { pt: "No arquivo do Roblox: DESATIVADO (0) — salve no Roblox", en: "In Roblox config file: DISABLED (0) — click Save to Roblox", es: "En el archivo de Roblox: DESACTIVADO (0) — guarda en Roblox", zh: "Roblox 配置文件中: 已关闭 (0) — 请保存到 Roblox", ja: "Roblox 設定ファイル内: 無効 (0) — Roblox に保存してください" },
+    TranslationRow { pt: "Define ControlMode = 1 em GlobalBasicSettings_13.xml", en: "Sets ControlMode = 1 in GlobalBasicSettings_13.xml", es: "Define ControlMode = 1 en GlobalBasicSettings_13.xml", zh: "在 GlobalBasicSettings_13.xml 中设置 ControlMode = 1", ja: "GlobalBasicSettings_13.xml に ControlMode = 1 を設定" },
+    TranslationRow { pt: "Sempre inicia o menu do Roblox em modo escuro (appStorage.json)", en: "Always starts the Roblox menu in dark mode (appStorage.json)", es: "Inicia siempre el menú de Roblox en modo oscuro (appStorage.json)", zh: "始终以深色模式启动 Roblox 菜单 (appStorage.json)", ja: "常にダークモードで Roblox メニューを起動 (appStorage.json)" },
+    TranslationRow { pt: "Reduz uso de VRAM em múltiplas instâncias", en: "Reduces VRAM usage across multiple instances", es: "Reduce el uso de VRAM en múltiples instancias", zh: "降低多开时的显存 (VRAM) 占用", ja: "マルチ起動時の VRAM 使用量を削減" },
+    TranslationRow { pt: "Remove bloom/blur pesados (FFlagDisablePostFx)", en: "Removes heavy bloom/blur effects (FFlagDisablePostFx)", es: "Elimina bloom/blur pesados (FFlagDisablePostFx)", zh: "移除高负载泛光/模糊特效 (FFlagDisablePostFx)", ja: "重いブルーム/ブラーを無効化 (FFlagDisablePostFx)" },
+    TranslationRow { pt: "Remove bloom, blur e filtros pesados", en: "Removes bloom, blur, and heavy post filters", es: "Elimina bloom, blur y filtros pesados", zh: "移除泛光、模糊和重度滤镜", ja: "ブルーム・ブラー等の重いフィルタを無効化" },
+    TranslationRow { pt: "Menos tráfego e CPU ociosa por instância", en: "Less network traffic and idle CPU per instance", es: "Menos tráfico y CPU inactiva por instancia", zh: "减少每个实例的网络流量与后台 CPU 占用", ja: "インスタンス毎の通信量と待機 CPU を削減" },
+    TranslationRow { pt: "ATIVADO: 24 FPS, Vulkan, Gráf. 1, 480x320, mudo e mínimo CPU/GPU", en: "ENABLED: 24 FPS, Vulkan, Gfx 1, 480x320, muted, min CPU/GPU", es: "ACTIVADO: 24 FPS, Vulkan, Gráf. 1, 480x320, silencio y mínimo CPU/GPU", zh: "已开启: 24 FPS、Vulkan、画质1、480x320、静音且极低占用", ja: "有効: 24 FPS・Vulkan・画質1・480x320・ミュート・最小負荷" },
+    TranslationRow { pt: "DESATIVADO: usa as configurações manuais escolhidas neste perfil", en: "DISABLED: uses the manual settings chosen in this profile", es: "DESACTIVADO: usa los ajustes manuales elegidos en este perfil", zh: "已关闭: 使用此配置中手动选择的设置", ja: "無効: このプロファイルの手動設定を使用します" },
+    TranslationRow { pt: "ATIVADA: mostra FPS, GPU, CPU e RAM nas contas com este perfil", en: "ENABLED: shows FPS, GPU, CPU & RAM on accounts using this profile", es: "ACTIVADA: muestra FPS, GPU, CPU y RAM en cuentas con este perfil", zh: "已开启: 在使用此配置的账号上显示 FPS、GPU、CPU 和内存", ja: "有効: このプロファイルのアカウントに FPS・GPU・CPU・RAM を表示" },
+    TranslationRow { pt: "DESATIVADA: oculta o HUD de desempenho nas contas com este perfil", en: "DISABLED: hides the performance HUD on accounts using this profile", es: "DESACTIVADA: oculta el HUD de rendimiento en cuentas con este perfil", zh: "已关闭: 在使用此配置的账号上隐藏性能悬浮窗", ja: "無効: このプロファイルのアカウントでは HUD を非表示" },
+    TranslationRow { pt: "ATIVADO: envia pulsos automáticos para não cair por inatividade", en: "ENABLED: sends automatic pulses to prevent idle disconnect", es: "ACTIVADO: envía pulsos automáticos para evitar desconexión por inactividad", zh: "已开启: 自动发送防挂机脉冲以防超时掉线", ja: "有効: 放置切断を防ぐパルスを自動送信" },
+    TranslationRow { pt: "DESATIVADO: desliga o Anti-AFK nas contas com este perfil", en: "DISABLED: turns off Anti-AFK on accounts using this profile", es: "DESACTIVADO: desactiva el Anti-AFK en cuentas con este perfil", zh: "已关闭: 对使用此配置的账号关闭防挂机", ja: "無効: このプロファイルのアカウントで AFK 防止をオフ" },
+    TranslationRow { pt: "ATIVADO: inicia o menu do Roblox sempre em tema escuro", en: "ENABLED: always launches the Roblox menu in dark theme", es: "ACTIVADO: inicia el menú de Roblox siempre en tema oscuro", zh: "已开启: 始终以深色主题启动 Roblox 菜单", ja: "有効: 常にダークテーマで Roblox メニューを起動" },
+    TranslationRow { pt: "DESATIVADO: mantém o tema padrão do menu do Roblox", en: "DISABLED: keeps the default Roblox menu theme", es: "DESACTIVADO: mantiene el tema predeterminado de Roblox", zh: "已关闭: 保留 Roblox 默认菜单主题", ja: "無効: Roblox 標準テーマを維持" },
+    TranslationRow { pt: "ATIVADO: inicia o Roblox em tela cheia (resolução volta p/ Global)", en: "ENABLED: launches Roblox fullscreen (resets resolution to Global)", es: "ACTIVADO: inicia Roblox en pantalla completa (resolución vuelve a Global)", zh: "已开启: 全屏启动 Roblox（分辨率恢复全局）", ja: "有効: フルスクリーン起動（解像度は共通に戻ります）" },
+    TranslationRow { pt: "DESATIVADO: inicia em modo janela usando a resolução escolhida", en: "DISABLED: launches windowed using the selected resolution", es: "DESACTIVADO: inicia en modo ventana con la resolución elegida", zh: "已关闭: 以所选分辨率的窗口模式启动", ja: "無効: 選択した解像度のウィンドウモードで起動" },
+    TranslationRow { pt: "ATIVADO: libera a trava de câmera com Shift (ControlMode = 1)", en: "ENABLED: unlocks Shift camera lock (ControlMode = 1)", es: "ACTIVADO: habilita bloqueo de cámara con Shift (ControlMode = 1)", zh: "已开启: 允许使用 Shift 锁定镜头 (ControlMode = 1)", ja: "有効: Shift ロックを有効化 (ControlMode = 1)" },
+    TranslationRow { pt: "DESATIVADO: mantém o Shift Lock desligado no Roblox", en: "DISABLED: keeps Shift Lock turned off in Roblox", es: "DESACTIVADO: mantiene Shift Lock desactivado en Roblox", zh: "已关闭: 在 Roblox 中保持关闭 Shift 锁定", ja: "無効: Shift ロックをオフのままにします" },
+    TranslationRow { pt: "ATIVADO: exibe a barra nativa de rede/CPU/GPU do próprio Roblox", en: "ENABLED: shows Roblox's native network/CPU/GPU stats bar", es: "ACTIVADO: muestra la barra nativa de red/CPU/GPU de Roblox", zh: "已开启: 显示 Roblox 原生网络/CPU/GPU 统计栏", ja: "有効: Roblox 標準の統計バーを表示" },
+    TranslationRow { pt: "DESATIVADO: oculta as estatísticas nativas no topo da tela", en: "DISABLED: hides native stats at the top of the screen", es: "DESACTIVADO: oculta las estadísticas nativas arriba", zh: "已关闭: 隐藏屏幕顶部的原生统计栏", ja: "無効: 画面上部の標準統計を非表示" },
+    TranslationRow { pt: "ATIVADO: reduz prioridade e consumo de CPU em segundo plano", en: "ENABLED: lowers background CPU priority and usage", es: "ACTIVADO: reduce prioridad y consumo de CPU en segundo plano", zh: "已开启: 降低后台 CPU 优先级和占用", ja: "有効: バックグラウンド CPU 優先度と消費を削減" },
+    TranslationRow { pt: "DESATIVADO: mantém uso normal de CPU para desempenho padrão", en: "DISABLED: keeps normal CPU usage for standard performance", es: "DESACTIVADO: mantiene uso normal de CPU para rendimiento estándar", zh: "已关闭: 保持正常 CPU 优先级以获得标准性能", ja: "無効: 標準パフォーマンスのため通常 CPU を維持" },
+    TranslationRow { pt: "ATIVADO: Voxel, sem AA, sem grama e sem DPI alto", en: "ENABLED: Voxel lighting, no AA, no grass, no high DPI", es: "ACTIVADO: Voxel, sin AA, sin césped y sin DPI alto", zh: "已开启: 体素光照、关闭抗锯齿、关闭草地和高清 DPI", ja: "有効: ボクセル・AA無効・草無効・高DPI無効" },
+    TranslationRow { pt: "DESATIVADO: renderização gráfica normal da placa de vídeo", en: "DISABLED: normal graphics rendering on your GPU", es: "DESACTIVADO: renderizado gráfico normal de tu GPU", zh: "已关闭: 使用显卡正常图形渲染", ja: "無効: 通常の GPU レンダリング" },
+    TranslationRow { pt: "ATIVADO: desliga sombras dinâmicas (FIntRenderShadowIntensity = 0)", en: "ENABLED: turns off dynamic shadows (FIntRenderShadowIntensity = 0)", es: "ACTIVADO: desactiva sombras dinámicas (FIntRenderShadowIntensity = 0)", zh: "已开启: 关闭动态阴影 (FIntRenderShadowIntensity = 0)", ja: "有効: 動的シャドウを無効化 (FIntRenderShadowIntensity = 0)" },
+    TranslationRow { pt: "DESATIVADO: mantém as sombras padrão do jogo", en: "DISABLED: keeps default in-game shadows", es: "DESACTIVADO: mantiene las sombras predeterminadas del juego", zh: "已关闭: 保留游戏默认阴影", ja: "無効: ゲーム標準の影を維持" },
+    TranslationRow { pt: "ATIVADO: reduz qualidade das texturas e economiza VRAM/GPU", en: "ENABLED: lowers texture quality to save VRAM/GPU", es: "ACTIVADO: reduce calidad de texturas y ahorra VRAM/GPU", zh: "已开启: 降低纹理画质以节省显存/GPU", ja: "有効: テクスチャ品質を下げ VRAM/GPU を節約" },
+    TranslationRow { pt: "DESATIVADO: mantém as texturas na resolução normal", en: "DISABLED: keeps textures at normal resolution", es: "DESACTIVADO: mantiene las texturas en resolución normal", zh: "已关闭: 保持正常纹理分辨率", ja: "無効: 通常解像度のテクスチャを維持" },
+    TranslationRow { pt: "ATIVADO: remove bloom, blur e filtros pesados", en: "ENABLED: removes bloom, blur, and heavy post filters", es: "ACTIVADO: elimina bloom, blur y filtros pesados", zh: "已开启: 移除泛光、模糊和重度后期滤镜", ja: "有効: ブルーム・ブラー等の重い効果を無効化" },
+    TranslationRow { pt: "DESATIVADO: mantém os efeitos visuais de pós-processamento", en: "DISABLED: keeps post-processing visual effects", es: "DESACTIVADO: mantiene los efectos visuales de posprocesado", zh: "已关闭: 保留后期处理视觉特效", ja: "無効: ポストプロセス効果を維持" },
+    TranslationRow { pt: "ATIVADO: menos tráfego de rede e CPU ociosa por instância", en: "ENABLED: less network traffic and idle CPU per instance", es: "ACTIVADO: menos tráfico de red y CPU inactiva por instancia", zh: "已开启: 减少每个实例的网络流量与后台 CPU", ja: "有効: インスタンス毎の通信量と待機 CPU を削減" },
+    TranslationRow { pt: "DESATIVADO: mantém a telemetria padrão do cliente Roblox", en: "DISABLED: keeps default Roblox client telemetry", es: "DESACTIVADO: mantiene la telemetría estándar del cliente Roblox", zh: "已关闭: 保留 Roblox 客户端默认遥测", ja: "無効: Roblox 標準のテレメトリを維持" },
+    TranslationRow { pt: "Clique em Editar para personalizar ou aplique um perfil em Contas & Login -> Perfil.", en: "Click Edit to customize or apply a profile in Accounts & Login -> Profile.", es: "Haz clic en Editar para personalizar o aplica un perfil en Cuentas y Login -> Perfil.", zh: "点击“编辑”自定义，或在“账号与登录 -> 配置”中应用。", ja: "「編集」でカスタマイズ、または「アカウント -> プロフ」から適用します。" },
+    TranslationRow { pt: "Jogo Direto", en: "Direct Join", es: "Juego Directo", zh: "直连游戏", ja: "ゲーム直行" },
+    TranslationRow { pt: "Ex.: Farm Leve, PvP 144 FPS, Eco Noturno...", en: "e.g. Light Farm, PvP 144 FPS, Night Eco...", es: "Ej.: Farm Ligero, PvP 144 FPS, Eco Nocturno...", zh: "例如: 轻量挂机、PvP 144 FPS、夜间省电...", ja: "例: 軽量ファーム、PvP 144 FPS、夜間エコ..." },
+    TranslationRow { pt: "Nome do Perfil (Ex.: Farm Leve, PvP 144 FPS, Eco...)", en: "Profile Name (e.g. Light Farm, PvP 144 FPS, Eco...)", es: "Nombre del Perfil (Ej.: Farm Ligero, PvP 144 FPS...)", zh: "配置名称 (例如: 轻量挂机、PvP 144 FPS...)", ja: "プロファイル名 (例: 軽量ファーム、PvP 144 FPS...)" },
+    TranslationRow { pt: "ATIVADA: o Roblox ajusta a qualidade automaticamente", en: "ENABLED: Roblox adjusts graphics quality automatically", es: "ACTIVADA: Roblox ajusta la calidad automáticamente", zh: "已开启: Roblox 自动调节画面质量", ja: "有効: Roblox が画質を自動調整します" },
+    TranslationRow { pt: "DESATIVADA: usa o nível gráfico manual selecionado abaixo", en: "DISABLED: uses the manual graphics level selected below", es: "DESACTIVADA: usa el nivel gráfico manual seleccionado abajo", zh: "已关闭: 使用下方选择的手动画面等级", ja: "無効: 下で選択した手動グラフィックレベルを使用" },
+
+    // Anti-AFK tab (complete coverage)
+    TranslationRow { pt: "Envia pulsos periódicos automaticamente antes do limite de 20 min do Roblox.", en: "Automatically sends periodic pulses before Roblox's 20-minute idle kick.", es: "Envía pulsos periódicos automáticamente antes del límite de 20 min de Roblox.", zh: "在 Roblox 20 分钟超时踢出前自动发送周期性防挂机脉冲。", ja: "Roblox の 20 分放置切断前に自動で定期パルスを送信します。" },
+    TranslationRow { pt: "Anti-AFK Pausado", en: "Anti-AFK Paused", es: "Anti-AFK Pausado", zh: "防挂机已暂停", ja: "AFK 防止一時停止" },
+    TranslationRow { pt: "Aguardando janela do Roblox...", en: "Waiting for a Roblox window...", es: "Esperando ventana de Roblox...", zh: "等待 Roblox 窗口...", ja: "Roblox ウィンドウを待機中..." },
+    TranslationRow { pt: "Nenhuma janela com AFK ON (clique em 'Todas ON')", en: "No window has AFK ON (click 'All ON')", es: "Ninguna ventana con AFK ON (haz clic en 'Todas ON')", zh: "没有启用防挂机的窗口（点击“全部开启”）", ja: "AFK ON のウィンドウがありません（「すべて ON」をクリック）" },
+    TranslationRow { pt: "Pausar Anti-AFK", en: "Pause Anti-AFK", es: "Pausar Anti-AFK", zh: "暂停防挂机", ja: "AFK 防止を一時停止" },
+    TranslationRow { pt: "Ativar Anti-AFK", en: "Enable Anti-AFK", es: "Activar Anti-AFK", zh: "开启防挂机", ja: "AFK 防止を有効化" },
+    TranslationRow { pt: "Testar Pulso (F8)", en: "Test Pulse (F8)", es: "Probar Pulso (F8)", zh: "测试脉冲 (F8)", ja: "パルス確認 (F8)" },
+    TranslationRow { pt: "Intervalo aleatório (Min–Max)", en: "Random interval (Min–Max)", es: "Intervalo aleatorio (Mín–Máx)", zh: "随机间隔 (最小–最大)", ja: "ランダム間隔 (最小〜最大)" },
+    TranslationRow { pt: "Sorteia o tempo abaixo do limite de 20 min do Roblox", en: "Picks a random time safely below Roblox's 20-min limit", es: "Sortea el tiempo por debajo del límite de 20 min de Roblox", zh: "在 Roblox 20 分钟安全范围内随机抽取时间", ja: "Roblox の 20 分制限未満でランダムに時間を決定" },
+    TranslationRow { pt: "Intervalo mínimo (1–18 min)", en: "Minimum interval (1–18 min)", es: "Intervalo mínimo (1–18 min)", zh: "最小间隔 (1–18 分钟)", ja: "最小間隔 (1〜18 分)" },
+    TranslationRow { pt: "Intervalo máximo (limite seguro Roblox)", en: "Maximum interval (safe Roblox limit)", es: "Intervalo máximo (límite seguro Roblox)", zh: "最大间隔 (Roblox 安全上限)", ja: "最大間隔 (Roblox 安全上限)" },
+    TranslationRow { pt: "Intervalo fixo entre pulsos (1–18 min)", en: "Fixed interval between pulses (1–18 min)", es: "Intervalo fijo entre pulsos (1–18 min)", zh: "固定脉冲间隔 (1–18 分钟)", ja: "固定パルス間隔 (1〜18 分)" },
+    TranslationRow { pt: "Tempo independente por janela", en: "Independent timer per window", es: "Tiempo independiente por ventana", zh: "每个窗口独立计时", ja: "ウィンドウ毎に独立タイマー" },
+    TranslationRow { pt: "Cada conta pula no seu próprio tempo (não sincronizado)", en: "Each account pulses on its own schedule (unsynchronized)", es: "Cada cuenta salta a su propio tiempo (no sincronizado)", zh: "每个账号按各自节奏防挂机（不同步）", ja: "各アカウントが独自のタイミングで動作（非同期）" },
+    TranslationRow { pt: "Simulação humanizada (anti-robótico)", en: "Humanized input (anti-robotic)", es: "Simulación humanizada (anti-robótico)", zh: "拟人化输入（防机械检测）", ja: "人間らしい入力（機械的動作回避）" },
+    TranslationRow { pt: "Varia duração da tecla, pausas, ordem e micro-movimentos", en: "Varies key hold duration, pauses, order, and micro-movements", es: "Varía duración de tecla, pausas, orden y micro-movimientos", zh: "随机变化按键时长、停顿、顺序和微操作", ja: "キー長押し時間・間隔・順序・微小移動をランダム化" },
+    TranslationRow { pt: "Variar ação aleatoriamente", en: "Randomize action", es: "Variar acción aleatoriamente", zh: "随机切换动作", ja: "アクションをランダム切替" },
+    TranslationRow { pt: "Alterna entre Pulo, W/S e Câmera a cada ciclo", en: "Alternates between Jump, W/S, and Camera each cycle", es: "Alterna entre Salto, W/S y Cámara en cada ciclo", zh: "每个周期在跳跃、W/S 移动和镜头间切换", ja: "周期毎にジャンプ・W/S・カメラ回転を切替" },
+    TranslationRow { pt: "Detectar janelas automaticamente", en: "Auto-detect Roblox windows", es: "Detectar ventanas automáticamente", zh: "自动检测游戏窗口", ja: "ウィンドウを自動検出" },
+    TranslationRow { pt: "Reconhece todas as janelas do Roblox abertas", en: "Finds all open Roblox windows automatically", es: "Reconoce todas las ventanas de Roblox abiertas", zh: "自动识别所有已打开的 Roblox 窗口", ja: "開いているすべての Roblox ウィンドウを自動認識" },
+    TranslationRow { pt: "Não interromper se estiver jogando", en: "Don't interrupt active play", es: "No interrumpir si estás jugando", zh: "正在游玩时不打断", ja: "プレイ中は割り込まない" },
+    TranslationRow { pt: "Só pula no Roblox em foco se ficar ocioso (>10s)", en: "Only pulses the focused Roblox window if idle (>10s)", es: "Solo salta en el Roblox activo si está inactivo (>10s)", zh: "仅在当前聚焦窗口空闲超 10 秒后才触发", ja: "フォーカス中のウィンドウは 10 秒以上無操作時のみ実行" },
+    TranslationRow { pt: "Sortear", en: "Roll", es: "Sortear", zh: "随机", ja: "抽選" },
+    TranslationRow { pt: "Detectar", en: "Scan", es: "Detectar", zh: "扫描", ja: "検出" },
+    TranslationRow { pt: "Nenhuma janela do Roblox aberta no momento.", en: "No Roblox windows currently open.", es: "No hay ventanas de Roblox abiertas ahora.", zh: "当前没有打开的 Roblox 窗口。", ja: "現在開いている Roblox ウィンドウはありません。" },
+    TranslationRow { pt: "Quando abrir o jogo, cada janela aparecerá aqui com seu tempo individual.", en: "Once you launch a game, each window appears here with its own timer.", es: "Al abrir el juego, cada ventana aparecerá aquí con su tiempo individual.", zh: "打开游戏后，每个窗口将在此显示独立倒计时。", ja: "ゲーム起動後、各ウィンドウが個別タイマー付きで表示されます。" },
+    TranslationRow { pt: "Registro de Atividades", en: "Activity Log", es: "Registro de Actividades", zh: "活动日志", ja: "アクティビティログ" },
+
+    // Performance Dashboard & Overlay Editor (complete coverage)
+    TranslationRow { pt: "Modo Admin (FPS/°C)", en: "Admin Mode (FPS/°C)", es: "Modo Admin (FPS/°C)", zh: "管理员模式 (FPS/°C)", ja: "管理者モード (FPS/°C)" },
+    TranslationRow { pt: "Mostra o painel flutuante mesmo sem marcar a conta", en: "Shows the floating HUD even without toggling each account", es: "Muestra el panel flotante incluso sin marcar cada cuenta", zh: "即使未勾选单个账号也在所有窗口显示悬浮窗", ja: "アカウント個別設定なしでもフローティング HUD を表示" },
+    TranslationRow { pt: "ESCOLHA OS SENSORES ATIVOS:", en: "CHOOSE ACTIVE SENSORS:", es: "ELIGE LOS SENSORES ACTIVOS:", zh: "选择启用的传感器:", ja: "有効にするセンサーを選択:" },
+    TranslationRow { pt: "Offline — clique em HUD ON para monitorar ao abrir", en: "Offline — click HUD ON to monitor when launched", es: "Offline — haz clic en HUD ON para monitorear al abrir", zh: "离线 — 点击 HUD ON 可在启动时自动监控", ja: "オフライン — HUD ON で起動時に自動監視" },
+    TranslationRow { pt: "HUD será aberto automaticamente ao iniciar esta conta", en: "HUD will open automatically when this account launches", es: "El HUD se abrirá automáticamente al iniciar esta cuenta", zh: "启动此账号时将自动打开性能悬浮窗", ja: "このアカウント起動時に HUD を自動で開きます" },
+    TranslationRow { pt: "100% seguro (sem injeção no Roblox): painel flutuante externo que não rouba cliques.", en: "100% safe (no Roblox injection): external click-through floating overlay.", es: "100% seguro (sin inyección en Roblox): panel flotante externo que no roba clics.", zh: "100% 安全（无游戏注入）：外部透明悬浮窗，不抢夺鼠标点击。", ja: "100% 安全（インジェクション無し）：クリック透過の外部フローティング HUD。" },
+    TranslationRow { pt: "Use 'Ativar Admin' p/ FPS real", en: "Use 'Admin Mode' for real FPS", es: "Usa 'Modo Admin' para FPS real", zh: "使用“管理员模式”获取实时帧率", ja: "実測 FPS には「管理者モード」を使用" },
+    TranslationRow { pt: "Abra uma janela do Roblox", en: "Launch a Roblox window", es: "Abre una ventana de Roblox", zh: "请打开一个 Roblox 窗口", ja: "Roblox ウィンドウを開いてください" },
+    TranslationRow { pt: "Aguardando", en: "Waiting", es: "Esperando", zh: "等待中", ja: "待機中" },
+    TranslationRow { pt: "Janela aberta • Lendo métricas...", en: "Window open • Reading metrics...", es: "Ventana abierta • Leyendo métricas...", zh: "窗口已打开 • 读取指标中...", ja: "ウィンドウ起動中 • 指標読取中..." },
+    TranslationRow { pt: "PERFIL:", en: "PROFILE:", es: "PERFIL:", zh: "配置:", ja: "プロフ:" },
+    TranslationRow { pt: "PADRÕES:", en: "PRESETS:", es: "ESTÁNDAR:", zh: "默认预设:", ja: "標準:" },
+    TranslationRow { pt: "Clássico", en: "Classic", es: "Clásico", zh: "经典", ja: "クラシック" },
+    TranslationRow { pt: "Só FPS", en: "FPS Only", es: "Solo FPS", zh: "仅帧率", ja: "FPSのみ" },
+    TranslationRow { pt: "Discreto", en: "Minimal", es: "Discreto", zh: "极简", ja: "ミニマル" },
+    TranslationRow { pt: "Completo", en: "Full", es: "Completo", zh: "完整", ja: "フル" },
+    TranslationRow { pt: "Barra Topo", en: "Top Bar", es: "Barra Sup.", zh: "顶部栏", ja: "上部バー" },
+    TranslationRow { pt: "Salvo", en: "Saved", es: "Guardado", zh: "已保存", ja: "保存済" },
+    TranslationRow { pt: "Salvar ●", en: "Save ●", es: "Guardar ●", zh: "保存 ●", ja: "保存 ●" },
+    TranslationRow { pt: "Clonar", en: "Clone", es: "Clonar", zh: "克隆", ja: "複製" },
+    TranslationRow { pt: "+ Novo", en: "+ New", es: "+ Nuevo", zh: "+ 新建", ja: "+ 新規" },
+    TranslationRow { pt: "Resetar", en: "Reset", es: "Restaurar", zh: "重置", ja: "リセット" },
+    TranslationRow { pt: "Escala", en: "Scale", es: "Escala", zh: "缩放", ja: "拡大率" },
+    TranslationRow { pt: "Opacidade", en: "Opacity", es: "Opacidad", zh: "不透明度", ja: "不透明度" },
+    TranslationRow { pt: "Mover: Item", en: "Move: Item", es: "Mover: Item", zh: "移动: 单项", ja: "移動: 個別" },
+    TranslationRow { pt: "Mover: Tudo", en: "Move: All", es: "Mover: Todo", zh: "移动: 全部", ja: "移動: 全体" },
+    TranslationRow { pt: "ALINHAMENTO", en: "ALIGNMENT", es: "ALINEACIÓN", zh: "对齐位置", ja: "配置位置" },
+    TranslationRow { pt: "T. Esq", en: "Top L", es: "Sup. I", zh: "左上", ja: "左上" },
+    TranslationRow { pt: "Topo", en: "Top", es: "Arriba", zh: "顶部", ja: "上中央" },
+    TranslationRow { pt: "T. Dir", en: "Top R", es: "Sup. D", zh: "右上", ja: "右上" },
+    TranslationRow { pt: "Esq.", en: "Left", es: "Izq.", zh: "左侧", ja: "左" },
+    TranslationRow { pt: "Centro", en: "Center", es: "Centro", zh: "居中", ja: "中央" },
+    TranslationRow { pt: "Dir.", en: "Right", es: "Der.", zh: "右侧", ja: "右" },
+    TranslationRow { pt: "I. Esq", en: "Bot L", es: "Inf. I", zh: "左下", ja: "左下" },
+    TranslationRow { pt: "Base", en: "Bottom", es: "Abajo", zh: "底部", ja: "下中央" },
+    TranslationRow { pt: "I. Dir", en: "Bot R", es: "Inf. D", zh: "右下", ja: "右下" },
+    TranslationRow { pt: "ADICIONAR", en: "ADD ELEMENT", es: "AÑADIR", zh: "添加元素", ja: "要素を追加" },
+    TranslationRow { pt: "+ Valor", en: "+ Value", es: "+ Valor", zh: "+ 数值", ja: "+ 数値" },
+    TranslationRow { pt: "+ Barra", en: "+ Bar", es: "+ Barra", zh: "+ 进度条", ja: "+ バー" },
+    TranslationRow { pt: "+ Gráfico", en: "+ Graph", es: "+ Gráfico", zh: "+ 图表", ja: "+ グラフ" },
+    TranslationRow { pt: "+ Caixa", en: "+ Box", es: "+ Caja", zh: "+ 背景框", ja: "+ ボックス" },
+    TranslationRow { pt: "+ Texto", en: "+ Text", es: "+ Texto", zh: "+ 文本", ja: "+ テキスト" },
+    TranslationRow { pt: "+ Relógio", en: "+ Clock", es: "+ Reloj", zh: "+ 时钟", ja: "+ 時計" },
+    TranslationRow { pt: "+ Nome da Conta / Janela", en: "+ Account / Window Name", es: "+ Nombre Cuenta / Ventana", zh: "+ 账号 / 窗口名称", ja: "+ アカウント / ウィンドウ名" },
+    TranslationRow { pt: "PRÉ-VISUALIZAÇÃO 16:9 (ARRASTE • CANTOS P/ TAMANHO • BOTÃO DIREITO APAGA)", en: "16:9 LIVE PREVIEW (DRAG • CORNERS TO RESIZE • RIGHT-CLICK TO DELETE)", es: "VISTA PREVIA 16:9 (ARRASTRA • ESQUINAS TAMAÑO • CLIC DERECHO BORRA)", zh: "16:9 实时预览（拖拽移动 • 边角缩放 • 右键删除）", ja: "16:9 プレビュー（ドラッグ移動 • 角でサイズ変更 • 右クリック削除）" },
+    TranslationRow { pt: "PROPRIEDADES DO ELEMENTO", en: "ELEMENT PROPERTIES", es: "PROPIEDADES DEL ELEMENTO", zh: "元素属性", ja: "要素のプロパティ" },
+    TranslationRow { pt: "Visível", en: "Visible", es: "Visible", zh: "可见", ja: "表示" },
+    TranslationRow { pt: "Sensor (clique p/ lista completa):", en: "Sensor (click for full list):", es: "Sensor (clic para lista completa):", zh: "传感器（点击查看完整列表）:", ja: "センサー（クリックで全一覧）:" },
+    TranslationRow { pt: "Texto:", en: "Text:", es: "Texto:", zh: "文本:", ja: "テキスト:" },
+    TranslationRow { pt: "Rótulo:", en: "Label:", es: "Etiqueta:", zh: "标签:", ja: "ラベル:" },
+    TranslationRow { pt: "Rótulo", en: "Label", es: "Etiqueta", zh: "标签", ja: "ラベル" },
+    TranslationRow { pt: "Unidade:", en: "Unit:", es: "Unidad:", zh: "单位:", ja: "単位:" },
+    TranslationRow { pt: "Unid.", en: "Unit", es: "Unid.", zh: "单位", ja: "単位" },
+    TranslationRow { pt: "Tamanho da letra", en: "Font size", es: "Tamaño de fuente", zh: "字体大小", ja: "文字サイズ" },
+    TranslationRow { pt: "Negrito", en: "Bold", es: "Negrita", zh: "粗体", ja: "太字" },
+    TranslationRow { pt: "Cor principal:", en: "Primary color:", es: "Color principal:", zh: "主颜色:", ja: "メインカラー:" },
+    TranslationRow { pt: "Cor de fundo:", en: "Background color:", es: "Color de fondo:", zh: "背景颜色:", ja: "背景色:" },
+    TranslationRow { pt: "Mostrar borda", en: "Show border", es: "Mostrar borde", zh: "显示边框", ja: "枠線を表示" },
+    TranslationRow { pt: "Largura", en: "Width", es: "Ancho", zh: "宽度", ja: "幅" },
+    TranslationRow { pt: "Altura", en: "Height", es: "Alto", zh: "高度", ja: "高さ" },
+    TranslationRow { pt: "Espessura", en: "Thickness", es: "Grosor", zh: "粗细", ja: "太さ" },
+    TranslationRow { pt: "Alterações salvas automaticamente no perfil ativo e aplicadas ao vivo.", en: "Changes are saved automatically to the active profile and applied live.", es: "Los cambios se guardan automáticamente en el perfil activo y se aplican en vivo.", zh: "更改会自动保存到当前配置并实时应用。", ja: "変更はアクティブなプロファイルに自動保存され即座に反映されます。" },
+    TranslationRow { pt: "Mostrar em Todas", en: "Show on All", es: "Mostrar en Todas", zh: "在全部窗口显示", ja: "すべてに表示" },
+    TranslationRow { pt: "HUD Global: ON", en: "Global HUD: ON", es: "HUD Global: ON", zh: "全局 HUD: 开", ja: "共通 HUD: ON" },
+    TranslationRow { pt: "Nenhum elemento selecionado", en: "No element selected", es: "Ningún elemento seleccionado", zh: "未选择任何元素", ja: "要素が選択されていません" },
+    TranslationRow { pt: "Clique num elemento na pré-visualização", en: "Click an element in the preview", es: "Haz clic en un elemento de la vista previa", zh: "点击预览中的元素", ja: "プレビュー内の要素をクリック" },
+    TranslationRow { pt: "ou na lista de Camadas à esquerda", en: "or in the Layers list on the left", es: "o en la lista de Capas a la izquierda", zh: "或在左侧图层列表中选择", ja: "または左側のレイヤー一覧から選択" },
+    TranslationRow { pt: "para editar cor, fonte, sensor e posição.", en: "to edit color, font, sensor, and position.", es: "para editar color, fuente, sensor y posición.", zh: "以编辑颜色、字体、传感器和位置。", ja: "して色・フォント・センサー・位置を編集。" },
+    TranslationRow { pt: "Nome do perfil...", en: "Profile name...", es: "Nombre del perfil...", zh: "配置名称...", ja: "プロファイル名..." },
+
+    // Overlay Sensors (all 31 HyperCore sensors)
+    TranslationRow { pt: "FPS (Jogo)", en: "FPS (Game)", es: "FPS (Juego)", zh: "帧率 (游戏)", ja: "FPS (ゲーム)" },
+    TranslationRow { pt: "Uso GPU (%)", en: "GPU Usage (%)", es: "Uso GPU (%)", zh: "GPU 使用率 (%)", ja: "GPU 使用率 (%)" },
+    TranslationRow { pt: "Temp GPU (°C)", en: "GPU Temp (°C)", es: "Temp GPU (°C)", zh: "GPU 温度 (°C)", ja: "GPU 温度 (°C)" },
+    TranslationRow { pt: "Hotspot GPU (°C)", en: "GPU Hotspot (°C)", es: "Hotspot GPU (°C)", zh: "GPU 热点温度 (°C)", ja: "GPU ホットスポット (°C)" },
+    TranslationRow { pt: "Clock Núcleo GPU (MHz)", en: "GPU Core Clock (MHz)", es: "Reloj Núcleo GPU (MHz)", zh: "GPU 核心频率 (MHz)", ja: "GPU コアクロック (MHz)" },
+    TranslationRow { pt: "Clock Memória GPU (MHz)", en: "GPU Memory Clock (MHz)", es: "Reloj Memoria GPU (MHz)", zh: "GPU 显存频率 (MHz)", ja: "GPU メモリクロック (MHz)" },
+    TranslationRow { pt: "Consumo GPU (W)", en: "GPU Power (W)", es: "Consumo GPU (W)", zh: "GPU 功耗 (W)", ja: "GPU 消費電力 (W)" },
+    TranslationRow { pt: "Tensão GPU (V)", en: "GPU Voltage (V)", es: "Voltaje GPU (V)", zh: "GPU 电压 (V)", ja: "GPU 電圧 (V)" },
+    TranslationRow { pt: "Ventoinha GPU (%)", en: "GPU Fan (%)", es: "Ventilador GPU (%)", zh: "GPU 风扇 (%)", ja: "GPU ファン (%)" },
+    TranslationRow { pt: "Ventoinha GPU (RPM)", en: "GPU Fan (RPM)", es: "Ventilador GPU (RPM)", zh: "GPU 风扇 (RPM)", ja: "GPU ファン (RPM)" },
+    TranslationRow { pt: "VRAM Usada (GB)", en: "VRAM Used (GB)", es: "VRAM Usada (GB)", zh: "已用显存 (GB)", ja: "使用 VRAM (GB)" },
+    TranslationRow { pt: "Uso VRAM (%)", en: "VRAM Usage (%)", es: "Uso VRAM (%)", zh: "显存使用率 (%)", ja: "VRAM 使用率 (%)" },
+    TranslationRow { pt: "Temp VRAM (°C)", en: "VRAM Temp (°C)", es: "Temp VRAM (°C)", zh: "显存温度 (°C)", ja: "VRAM 温度 (°C)" },
+    TranslationRow { pt: "Uso Total CPU (%)", en: "Total CPU Usage (%)", es: "Uso Total CPU (%)", zh: "CPU 总使用率 (%)", ja: "CPU 合計使用率 (%)" },
+    TranslationRow { pt: "Núcleo CPU +Ocupado (%)", en: "Max CPU Core (%)", es: "Núcleo CPU Máx. (%)", zh: "最高 CPU 核心 (%)", ja: "最大 CPU コア (%)" },
+    TranslationRow { pt: "Temp CPU (°C)", en: "CPU Temp (°C)", es: "Temp CPU (°C)", zh: "CPU 温度 (°C)", ja: "CPU 温度 (°C)" },
+    TranslationRow { pt: "Clock Médio CPU (MHz)", en: "Avg CPU Clock (MHz)", es: "Reloj Medio CPU (MHz)", zh: "CPU 平均频率 (MHz)", ja: "CPU 平均クロック (MHz)" },
+    TranslationRow { pt: "Clock Máximo CPU (MHz)", en: "Max CPU Clock (MHz)", es: "Reloj Máx. CPU (MHz)", zh: "CPU 最大频率 (MHz)", ja: "CPU 最大クロック (MHz)" },
+    TranslationRow { pt: "Consumo CPU (W)", en: "CPU Power (W)", es: "Consumo CPU (W)", zh: "CPU 功耗 (W)", ja: "CPU 消費電力 (W)" },
+    TranslationRow { pt: "Tensão CPU (V)", en: "CPU Voltage (V)", es: "Voltaje CPU (V)", zh: "CPU 电压 (V)", ja: "CPU 電圧 (V)" },
+    TranslationRow { pt: "RAM Sistema (GB)", en: "System RAM (GB)", es: "RAM Sistema (GB)", zh: "系统内存 (GB)", ja: "システム RAM (GB)" },
+    TranslationRow { pt: "Uso RAM (%)", en: "RAM Usage (%)", es: "Uso RAM (%)", zh: "内存使用率 (%)", ja: "RAM 使用率 (%)" },
+    TranslationRow { pt: "RAM Conta (MB)", en: "Account RAM (MB)", es: "RAM Cuenta (MB)", zh: "账号内存 (MB)", ja: "アカウント RAM (MB)" },
+    TranslationRow { pt: "Disco Ocupado (%)", en: "Disk Busy (%)", es: "Disco Ocupado (%)", zh: "磁盘占用 (%)", ja: "ディスク使用率 (%)" },
+    TranslationRow { pt: "Temp SSD/Disco (°C)", en: "SSD/Disk Temp (°C)", es: "Temp SSD/Disco (°C)", zh: "固态/磁盘温度 (°C)", ja: "SSD/ディスク温度 (°C)" },
+    TranslationRow { pt: "Temp Placa-Mãe (°C)", en: "Motherboard Temp (°C)", es: "Temp Placa Base (°C)", zh: "主板温度 (°C)", ja: "マザーボード温度 (°C)" },
+    TranslationRow { pt: "Latência Drivers DPC (%)", en: "DPC Driver Latency (%)", es: "Latencia Drivers DPC (%)", zh: "DPC 驱动延迟 (%)", ja: "DPC ドライバ遅延 (%)" },
+    TranslationRow { pt: "Rede Download (MB/s)", en: "Net Download (MB/s)", es: "Red Descarga (MB/s)", zh: "网络下载 (MB/s)", ja: "ネットワーク下り (MB/s)" },
+    TranslationRow { pt: "Rede Upload (MB/s)", en: "Net Upload (MB/s)", es: "Red Subida (MB/s)", zh: "网络上行 (MB/s)", ja: "ネットワーク上り (MB/s)" },
+
+    // Enum labels used across tabs
+    TranslationRow { pt: "Topo Esq.", en: "Top Left", es: "Sup. Izq.", zh: "左上", ja: "左上" },
+    TranslationRow { pt: "Topo Dir.", en: "Top Right", es: "Sup. Der.", zh: "右上", ja: "右上" },
+    TranslationRow { pt: "Inf. Esq.", en: "Bot. Left", es: "Inf. Izq.", zh: "左下", ja: "左下" },
+    TranslationRow { pt: "Inf. Dir.", en: "Bot. Right", es: "Inf. Der.", zh: "右下", ja: "右下" },
+    TranslationRow { pt: "Híbrido (Recomendado)", en: "Hybrid (Recommended)", es: "Híbrido (Recomendado)", zh: "混合模式 (推荐)", ja: "ハイブリッド (推奨)" },
+    TranslationRow { pt: "Silencioso (Sem Foco — Experimental)", en: "Silent (No Focus — Experimental)", es: "Silencioso (Sin Foco — Experimental)", zh: "静默模式 (无焦点 — 实验)", ja: "サイレント (非フォーカス・実験)" },
+    TranslationRow { pt: "Foco Rápido + Tecla", en: "Quick Focus + Key", es: "Enfoque Rápido + Tecla", zh: "快速聚焦 + 按键", ja: "クイックフォーカス + キー" },
+    TranslationRow { pt: "Espaço (Pular)", en: "Space (Jump)", es: "Espacio (Saltar)", zh: "空格 (跳跃)", ja: "スペース (ジャンプ)" },
+    TranslationRow { pt: "W / S (Micro-passo)", en: "W / S (Micro-step)", es: "W / S (Micro-paso)", zh: "W / S (微移)", ja: "W / S (微移動)" },
+    TranslationRow { pt: "Setas (Girar Câmera)", en: "Arrows (Rotate Camera)", es: "Flechas (Girar Cámara)", zh: "方向键 (旋转镜头)", ja: "矢印キー (カメラ回転)" },
+    TranslationRow { pt: "Instalada", en: "Installed", es: "Instalada", zh: "已安装", ja: "導入済" },
 ];
 
 fn lookup_map() -> &'static HashMap<&'static str, &'static TranslationRow> {
@@ -467,11 +709,12 @@ pub fn tr<'a>(lang: AppLanguage, pt_text: &'a str) -> Cow<'a, str> {
         });
     }
     if let Some(rest) = pt_text.strip_prefix("Perfil: ") {
+        let translated_name = tr(lang, rest);
         return Cow::Owned(match lang {
-            AppLanguage::En => format!("Profile: {}", rest),
-            AppLanguage::Es => format!("Perfil: {}", rest),
-            AppLanguage::Zh => format!("配置: {}", rest),
-            AppLanguage::Ja => format!("プロファイル: {}", rest),
+            AppLanguage::En => format!("Profile: {}", translated_name),
+            AppLanguage::Es => format!("Perfil: {}", translated_name),
+            AppLanguage::Zh => format!("配置: {}", translated_name),
+            AppLanguage::Ja => format!("プロファイル: {}", translated_name),
             _ => pt_text.to_string(),
         });
     }
@@ -544,11 +787,12 @@ pub fn tr<'a>(lang: AppLanguage, pt_text: &'a str) -> Cow<'a, str> {
         });
     }
     if let Some(rest) = pt_text.strip_prefix("Em uso (") {
+        let s = rest.replace("Jogo Direto", pick_lang(lang, "Jogo Direto", "Direct Join", "Juego Directo", "直连游戏", "ゲーム直行"));
         return Cow::Owned(match lang {
-            AppLanguage::En => format!("In use ({}", rest),
-            AppLanguage::Es => format!("En uso ({}", rest),
-            AppLanguage::Zh => format!("使用中 ({}", rest),
-            AppLanguage::Ja => format!("使用中 ({}", rest),
+            AppLanguage::En => format!("In use ({}", s),
+            AppLanguage::Es => format!("En uso ({}", s),
+            AppLanguage::Zh => format!("使用中 ({}", s),
+            AppLanguage::Ja => format!("使用中 ({}", s),
             _ => pt_text.to_string(),
         });
     }
@@ -606,5 +850,513 @@ pub fn tr<'a>(lang: AppLanguage, pt_text: &'a str) -> Cow<'a, str> {
         });
     }
 
+    // ---- Tab 2 (Multi-Instance) dynamic patterns ----
+    if let Some(rest) = pt_text.strip_prefix("Status: ") {
+        let translated_status = translate_mutex_status(lang, rest);
+        return Cow::Owned(match lang {
+            AppLanguage::En => format!("Status: {}", translated_status),
+            AppLanguage::Es => format!("Estado: {}", translated_status),
+            AppLanguage::Zh => format!("状态: {}", translated_status),
+            AppLanguage::Ja => format!("ステータス: {}", translated_status),
+            _ => pt_text.to_string(),
+        });
+    }
+    if let Some(rest) = pt_text.strip_prefix("Versão: ") {
+        return Cow::Owned(match lang {
+            AppLanguage::En => format!("Version: {}", rest),
+            AppLanguage::Es => format!("Versión: {}", rest),
+            AppLanguage::Zh => format!("版本: {}", rest),
+            AppLanguage::Ja => format!("バージョン: {}", rest),
+            _ => pt_text.to_string(),
+        });
+    }
+    if let Some(rest) = pt_text.strip_prefix("Instâncias Roblox em Execução (") {
+        let num = rest.trim_end_matches(')');
+        return Cow::Owned(match lang {
+            AppLanguage::En => format!("Running Roblox Instances ({})", num),
+            AppLanguage::Es => format!("Instancias de Roblox en Ejecución ({})", num),
+            AppLanguage::Zh => format!("运行中的 Roblox 实例 ({})", num),
+            AppLanguage::Ja => format!("実行中の Roblox インスタンス ({})", num),
+            _ => pt_text.to_string(),
+        });
+    }
+    if let Some(rest) = pt_text.strip_prefix("Janela #") {
+        return Cow::Owned(match lang {
+            AppLanguage::En => format!("Window #{}", rest),
+            AppLanguage::Es => format!("Ventana #{}", rest),
+            AppLanguage::Zh => format!("窗口 #{}", rest),
+            AppLanguage::Ja => format!("ウィンドウ #{}", rest),
+            _ => pt_text.to_string(),
+        });
+    }
+
+    // ---- Tab 3 (FPS Limiter) dynamic patterns ----
+    if let Some(rest) = pt_text.strip_prefix("Tempo por quadro: ") {
+        let mut s = rest.to_string();
+        for (pt_h, en_h, es_h, zh_h, ja_h) in [
+            (
+                "Ultra economia — ideal para várias contas AFK",
+                "Ultra low power — ideal for multiple AFK accounts",
+                "Ultra ahorro — ideal para varias cuentas AFK",
+                "超低功耗 — 适合多账号挂机",
+                "超省電力 — 複数アカウントの AFK に最適",
+            ),
+            (
+                "Baixo consumo — ótimo para múltiplas janelas",
+                "Low power — great for multiple windows",
+                "Bajo consumo — ideal para múltiples ventanas",
+                "低功耗 — 适合多窗口运行",
+                "低消費 — 複数ウィンドウに最適",
+            ),
+            (
+                "Equilíbrio clássico — leve na maioria dos PCs",
+                "Classic balance — smooth on most PCs",
+                "Equilibrio clásico — ligero en la mayoría de PCs",
+                "经典平衡 — 适合大多数电脑",
+                "標準バランス — 多くの PC で快適",
+            ),
+            (
+                "Alta fluidez — ideal para monitores 120/144 Hz",
+                "High fluidity — great for 120/144 Hz displays",
+                "Alta fluidez — ideal para monitores 120/144 Hz",
+                "高流畅度 — 适合 120/144 Hz 显示器",
+                "高滑らかさ — 120/144 Hz モニターに最適",
+            ),
+            (
+                "Competitivo — máxima taxa de quadros",
+                "Competitive — maximum framerate",
+                "Competitivo — máxima tasa de cuadros",
+                "竞技模式 — 最高帧率",
+                "競技向け — 最大フレームレート",
+            ),
+        ] {
+            if s.contains(pt_h) {
+                s = s.replace(pt_h, pick_lang(lang, pt_h, en_h, es_h, zh_h, ja_h));
+            }
+        }
+        return Cow::Owned(match lang {
+            AppLanguage::En => format!("Frame time: {}", s),
+            AppLanguage::Es => format!("Tiempo por cuadro: {}", s),
+            AppLanguage::Zh => format!("帧耗时: {}", s),
+            AppLanguage::Ja => format!("フレーム時間: {}", s),
+            _ => pt_text.to_string(),
+        });
+    }
+    if let Some(rest) = pt_text.strip_prefix("Simulação (") {
+        let s = rest
+            .replace("x a ", pick_lang(lang, "x a ", "x @ ", "x a ", "x @ ", "x @ "))
+            .replace("Ilimitado", pick_lang(lang, "Ilimitado", "Unlimited", "Ilimitado", "无限制", "無制限"));
+        return Cow::Owned(match lang {
+            AppLanguage::En => format!("Simulation ({}", s),
+            AppLanguage::Es => format!("Simulación ({}", s),
+            AppLanguage::Zh => format!("负载模拟 ({}", s),
+            AppLanguage::Ja => format!("シミュレーション ({}", s),
+            _ => pt_text.to_string(),
+        });
+    }
+    if let Some(num) = pt_text.strip_suffix(" contas") {
+        if num.chars().all(|c| c.is_ascii_digit()) {
+            return Cow::Owned(match lang {
+                AppLanguage::En => format!("{} accts", num),
+                AppLanguage::Es => format!("{} ctas", num),
+                AppLanguage::Zh => format!("{} 账号", num),
+                AppLanguage::Ja => format!("{} 件", num),
+                _ => pt_text.to_string(),
+            });
+        }
+    }
+    if let Some(rest) = pt_text.strip_prefix("Por janela a ") {
+        let s = rest.replace("Ilimitado", pick_lang(lang, "Ilimitado", "Unlimited", "Ilimitado", "无限制", "無制限"));
+        return Cow::Owned(match lang {
+            AppLanguage::En => format!("Per window @ {}", s),
+            AppLanguage::Es => format!("Por ventana a {}", s),
+            AppLanguage::Zh => format!("单窗口 @ {}", s),
+            AppLanguage::Ja => format!("ウィンドウ単体 @ {}", s),
+            _ => pt_text.to_string(),
+        });
+    }
+    if let Some(rest) = pt_text.strip_prefix("Medição real agora (") {
+        let s = rest.replace(" aberta(s))", pick_lang(lang, " aberta(s))", " open)", " abierta(s))", " 运行中)", " 起動中)"));
+        return Cow::Owned(match lang {
+            AppLanguage::En => format!("Live measurement ({}", s),
+            AppLanguage::Es => format!("Medición real ahora ({}", s),
+            AppLanguage::Zh => format!("当前实测 ({}", s),
+            AppLanguage::Ja => format!("現在の実測 ({}", s),
+            _ => pt_text.to_string(),
+        });
+    }
+    if let Some(rest) = pt_text.strip_prefix("• 60 FPS: suporta até ") {
+        let num = rest.trim_end_matches(" conta(s) simultânea(s).");
+        return Cow::Owned(match lang {
+            AppLanguage::En => format!("• 60 FPS: supports up to {} simultaneous account(s).", num),
+            AppLanguage::Es => format!("• 60 FPS: soporta hasta {} cuenta(s) simultánea(s).", num),
+            AppLanguage::Zh => format!("• 60 FPS: 最多可同时运行 {} 个账号。", num),
+            AppLanguage::Ja => format!("• 60 FPS: 最大 {} アカウントを同時実行可能。", num),
+            _ => pt_text.to_string(),
+        });
+    }
+    if let Some(rest) = pt_text.strip_prefix("• 24 FPS Eco (480p): suporta até ") {
+        let num = rest.trim_end_matches(" conta(s) em AFK.");
+        return Cow::Owned(match lang {
+            AppLanguage::En => format!("• 24 FPS Eco (480p): supports up to {} AFK account(s).", num),
+            AppLanguage::Es => format!("• 24 FPS Eco (480p): soporta hasta {} cuenta(s) en AFK.", num),
+            AppLanguage::Zh => format!("• 24 FPS 省电 (480p): 最多可挂机 {} 个账号。", num),
+            AppLanguage::Ja => format!("• 24 FPS エコ (480p): 最大 {} アカウントの AFK が可能。", num),
+            _ => pt_text.to_string(),
+        });
+    }
+    if pt_text.contains("(GPU Intermediária)")
+        || pt_text.contains("(GPU Forte)")
+        || pt_text.contains("(GPU Dedicada)")
+        || pt_text.contains("(GPU Integrada)")
+    {
+        let out = pt_text
+            .replace("(GPU Forte)", pick_lang(lang, "(GPU Forte)", "(High-End GPU)", "(GPU Gama Alta)", "(高端显卡)", "(ハイエンド GPU)"))
+            .replace("(GPU Intermediária)", pick_lang(lang, "(GPU Intermediária)", "(Mid-Range GPU)", "(GPU Gama Media)", "(中端显卡)", "(ミドルレンジ GPU)"))
+            .replace("(GPU Dedicada)", pick_lang(lang, "(GPU Dedicada)", "(Dedicated GPU)", "(GPU Dedicada)", "(独立显卡)", "(専用 GPU)"))
+            .replace("(GPU Integrada)", pick_lang(lang, "(GPU Integrada)", "(Integrated GPU)", "(GPU Integrada)", "(集成显卡)", "(内蔵 GPU)"));
+        return Cow::Owned(out);
+    }
+
+    // ---- Tab 5 (Anti-AFK) dynamic patterns ----
+    if let Some(rest) = pt_text.strip_prefix("Próximo pulso em ") {
+        let s = rest.replace("Janela #", pick_lang(lang, "Janela #", "Window #", "Ventana #", "窗口 #", "ウィンドウ #"));
+        return Cow::Owned(match lang {
+            AppLanguage::En => format!("Next pulse in {}", s),
+            AppLanguage::Es => format!("Próximo pulso en {}", s),
+            AppLanguage::Zh => format!("下次脉冲倒计时 {}", s),
+            AppLanguage::Ja => format!("次のパルスまで {}", s),
+            _ => pt_text.to_string(),
+        });
+    }
+    if let Some(rest) = pt_text.strip_prefix("Ativas: ") {
+        let s = rest
+            .replace(" aleatório", pick_lang(lang, " aleatório", " random", " aleatorio", " 随机", " ランダム"))
+            .replace(" fixo", pick_lang(lang, " fixo", " fixed", " fijo", " 固定", " 固定"))
+            .replace("Pulsos:", pick_lang(lang, "Pulsos:", "Pulses:", "Pulsos:", "脉冲:", "パルス:"))
+            .replace("Último:", pick_lang(lang, "Último:", "Last:", "Último:", "上次:", "前回:"))
+            .replace("Nunca", pick_lang(lang, "Nunca", "Never", "Nunca", "从未", "なし"))
+            .replace("Há ", pick_lang(lang, "Há ", "", "Hace ", "", ""));
+        return Cow::Owned(match lang {
+            AppLanguage::En => format!("Active: {}", s),
+            AppLanguage::Es => format!("Activas: {}", s),
+            AppLanguage::Zh => format!("已启用: {}", s),
+            AppLanguage::Ja => format!("有効: {}", s),
+            _ => pt_text.to_string(),
+        });
+    }
+    if let Some(rest) = pt_text.strip_prefix("Método: ") {
+        let m = tr(lang, rest);
+        return Cow::Owned(match lang {
+            AppLanguage::En => format!("Method: {}", m),
+            AppLanguage::Es => format!("Método: {}", m),
+            AppLanguage::Zh => format!("方式: {}", m),
+            AppLanguage::Ja => format!("方式: {}", m),
+            _ => pt_text.to_string(),
+        });
+    }
+    if let Some(rest) = pt_text.strip_prefix("Ação: Aleatória (base: ") {
+        let inner = rest.trim_end_matches(')');
+        let m = tr(lang, inner);
+        return Cow::Owned(match lang {
+            AppLanguage::En => format!("Action: Random (base: {})", m),
+            AppLanguage::Es => format!("Acción: Aleatoria (base: {})", m),
+            AppLanguage::Zh => format!("动作: 随机 (默认: {})", m),
+            AppLanguage::Ja => format!("動作: ランダム (基本: {})", m),
+            _ => pt_text.to_string(),
+        });
+    }
+    if let Some(rest) = pt_text.strip_prefix("Ação: ") {
+        let m = tr(lang, rest);
+        return Cow::Owned(match lang {
+            AppLanguage::En => format!("Action: {}", m),
+            AppLanguage::Es => format!("Acción: {}", m),
+            AppLanguage::Zh => format!("动作: {}", m),
+            AppLanguage::Ja => format!("動作: {}", m),
+            _ => pt_text.to_string(),
+        });
+    }
+    if let Some(rest) = pt_text.strip_prefix("Janelas Ativas (") {
+        return Cow::Owned(match lang {
+            AppLanguage::En => format!("Active Windows ({}", rest),
+            AppLanguage::Es => format!("Ventanas Activas ({}", rest),
+            AppLanguage::Zh => format!("活动窗口 ({}", rest),
+            AppLanguage::Ja => format!("アクティブウィンドウ ({}", rest),
+            _ => pt_text.to_string(),
+        });
+    }
+
+    // ---- Tab 6 (Performance & Overlay Editor) dynamic patterns ----
+    if let Some(rest) = pt_text.strip_prefix("Canto: ") {
+        let c = tr(lang, rest);
+        return Cow::Owned(match lang {
+            AppLanguage::En => format!("Corner: {}", c),
+            AppLanguage::Es => format!("Esquina: {}", c),
+            AppLanguage::Zh => format!("角落: {}", c),
+            AppLanguage::Ja => format!("角: {}", c),
+            _ => pt_text.to_string(),
+        });
+    }
+    if let Some(prefix) = pt_text.strip_suffix("  (Em Jogo)") {
+        return Cow::Owned(match lang {
+            AppLanguage::En => format!("{}  (In Game)", prefix),
+            AppLanguage::Es => format!("{}  (En Juego)", prefix),
+            AppLanguage::Zh => format!("{}  (游戏中)", prefix),
+            AppLanguage::Ja => format!("{}  (プレイ中)", prefix),
+            _ => pt_text.to_string(),
+        });
+    }
+    if let Some(prefix) = pt_text.strip_suffix(" (Padrão)") {
+        let base = tr(lang, prefix);
+        return Cow::Owned(match lang {
+            AppLanguage::En => format!("{} (Default)", base),
+            AppLanguage::Es => format!("{} (Estándar)", base),
+            AppLanguage::Zh => format!("{} (默认)", base),
+            AppLanguage::Ja => format!("{} (標準)", base),
+            _ => pt_text.to_string(),
+        });
+    }
+    if let Some(rest) = pt_text.strip_prefix("CAMADAS (") {
+        return Cow::Owned(match lang {
+            AppLanguage::En => format!("LAYERS ({}", rest),
+            AppLanguage::Es => format!("CAPAS ({}", rest),
+            AppLanguage::Zh => format!("图层 ({}", rest),
+            AppLanguage::Ja => format!("レイヤー ({}", rest),
+            _ => pt_text.to_string(),
+        });
+    }
+    if let Some(rest) = pt_text.strip_prefix("Posição: ") {
+        return Cow::Owned(match lang {
+            AppLanguage::En => format!("Position: {}", rest),
+            AppLanguage::Es => format!("Posición: {}", rest),
+            AppLanguage::Zh => format!("位置: {}", rest),
+            AppLanguage::Ja => format!("位置: {}", rest),
+            _ => pt_text.to_string(),
+        });
+    }
+    if let Some(rest) = pt_text.strip_prefix("Posição exata: ") {
+        return Cow::Owned(match lang {
+            AppLanguage::En => format!("Exact position: {}", rest),
+            AppLanguage::Es => format!("Posición exacta: {}", rest),
+            AppLanguage::Zh => format!("精确位置: {}", rest),
+            AppLanguage::Ja => format!("正確な位置: {}", rest),
+            _ => pt_text.to_string(),
+        });
+    }
+    if let Some(rest) = pt_text.strip_prefix("HUD ativo: ") {
+        let mut s = rest
+            .replace(" janela(s) • Perfil: ", pick_lang(lang, " janela(s) • Perfil: ", " window(s) • Profile: ", " ventana(s) • Perfil: ", " 个窗口 • 配置: ", " ウィンドウ • プロフ: "));
+        for (pt_p, en_p, es_p, zh_p, ja_p) in [
+            ("Clássico", "Classic", "Clásico", "经典", "クラシック"),
+            ("Só FPS", "FPS Only", "Solo FPS", "仅帧率", "FPSのみ"),
+            ("Discreto", "Minimal", "Discreto", "极简", "ミニマル"),
+            ("Completo", "Full", "Completo", "完整", "フル"),
+            ("Barra Topo", "Top Bar", "Barra Sup.", "顶部栏", "上部バー"),
+        ] {
+            if s.ends_with(pt_p) {
+                s = s.replace(pt_p, pick_lang(lang, pt_p, en_p, es_p, zh_p, ja_p));
+            }
+        }
+        return Cow::Owned(match lang {
+            AppLanguage::En => format!("Active HUD: {}", s),
+            AppLanguage::Es => format!("HUD activo: {}", s),
+            AppLanguage::Zh => format!("活动 HUD: {}", s),
+            AppLanguage::Ja => format!("HUD 有効: {}", s),
+            _ => pt_text.to_string(),
+        });
+    }
+    for (pt_k, en_k, es_k, zh_k, ja_k) in [
+        ("Valor • ", "Value • ", "Valor • ", "数值 • ", "数値 • "),
+        ("Barra • ", "Bar • ", "Barra • ", "进度条 • ", "バー • "),
+        ("Gráfico • ", "Graph • ", "Gráfico • ", "图表 • ", "グラフ • "),
+        ("Caixa • ", "Box • ", "Caja • ", "背景框 • ", "ボックス • "),
+        ("Texto • ", "Text • ", "Texto • ", "文本 • ", "テキスト • "),
+        ("Relógio • ", "Clock • ", "Reloj • ", "时钟 • ", "時計 • "),
+        ("Conta • ", "Account • ", "Cuenta • ", "账号 • ", "アカウント • "),
+    ] {
+        if let Some(rest) = pt_text.strip_prefix(pt_k) {
+            let mut r = tr(lang, rest).into_owned();
+            r = r
+                .replace("Fundo (", pick_lang(lang, "Fundo (", "Background (", "Fondo (", "背景 (", "背景 ("))
+                .replace("Hora local", pick_lang(lang, "Hora local", "Local time", "Hora local", "本地时间", "現在時刻"))
+                .replace("Conta / Janela", pick_lang(lang, "Conta / Janela", "Account / Window", "Cuenta / Ventana", "账号 / 窗口", "アカウント / ウィンドウ"));
+            if r == "Texto" {
+                r = pick_lang(lang, "Texto", "Text", "Texto", "文本", "テキスト").to_string();
+            }
+            return Cow::Owned(format!("{}{}", pick_lang(lang, pt_k, en_k, es_k, zh_k, ja_k), r));
+        }
+    }
+    if pt_text.ends_with("% em uso no sistema") {
+        let pct = pt_text.trim_end_matches("% em uso no sistema");
+        return Cow::Owned(match lang {
+            AppLanguage::En => format!("{}% in use on system", pct),
+            AppLanguage::Es => format!("{}% en uso en el sistema", pct),
+            AppLanguage::Zh => format!("系统已用 {}%", pct),
+            AppLanguage::Ja => format!("システム使用率 {}%", pct),
+            _ => pt_text.to_string(),
+        });
+    }
+
+    // ---- Tab 1 & Tab 4 account/profile summary lines & version rows ----
+    if pt_text.contains(" • Gráf ") || pt_text.contains(" • Jogo Direto") || pt_text.contains(" • Som ") || pt_text.contains(" • Tela Cheia") {
+        let out = pt_text
+            .replace(" • Gráf Auto", pick_lang(lang, " • Gráf Auto", " • Gfx Auto", " • Gráf Auto", " • 自动画质", " • 画質自動"))
+            .replace(" • Gráf ", pick_lang(lang, " • Gráf ", " • Gfx ", " • Gráf ", " • 画质 ", " • 画質 "))
+            .replace(" • Jogo Direto", pick_lang(lang, " • Jogo Direto", " • Direct Join", " • Juego Directo", " • 直连游戏", " • ゲーム直行"))
+            .replace(" • Som ", pick_lang(lang, " • Som ", " • Audio ", " • Sonido ", " • 音量 ", " • 音量 "))
+            .replace(" • Tela Cheia", pick_lang(lang, " • Tela Cheia", " • Fullscreen", " • Pantalla Completa", " • 全屏", " • フルスクリーン"))
+            .replace("FPS Global", pick_lang(lang, "FPS Global", "Global FPS", "FPS Global", "全局帧率", "共通 FPS"));
+        return Cow::Owned(out);
+    }
+    if let Some(rest) = pt_text.strip_prefix("• Som: ") {
+        let s = rest.replace("Sensib.:", pick_lang(lang, "Sensib.:", "Sens.:", "Sens.:", "灵敏度:", "感度:"));
+        return Cow::Owned(match lang {
+            AppLanguage::En => format!("• Audio: {}", s),
+            AppLanguage::Es => format!("• Sonido: {}", s),
+            AppLanguage::Zh => format!("• 音量: {}", s),
+            AppLanguage::Ja => format!("• 音量: {}", s),
+            _ => pt_text.to_string(),
+        });
+    }
+    if pt_text.ends_with("  •  Instalada") {
+        let prefix = pt_text.trim_end_matches("  •  Instalada");
+        return Cow::Owned(match lang {
+            AppLanguage::En => format!("{}  •  Installed", prefix),
+            AppLanguage::Es => format!("{}  •  Instalada", prefix),
+            AppLanguage::Zh => format!("{}  •  已安装", prefix),
+            AppLanguage::Ja => format!("{}  •  導入済", prefix),
+            _ => pt_text.to_string(),
+        });
+    }
+    if pt_text.contains(" conta(s) selecionada(s) em Contas & Login") {
+        let n = pt_text.split(' ').next().unwrap_or("0");
+        return Cow::Owned(match lang {
+            AppLanguage::En => format!("{} account(s) selected in Accounts & Login — click Apply to batch apply.", n),
+            AppLanguage::Es => format!("{} cuenta(s) seleccionada(s) en Cuentas y Login — haz clic en Aplicar.", n),
+            AppLanguage::Zh => format!("已在“账号与登录”中选择 {} 个账号 — 点击“应用”批量应用。", n),
+            AppLanguage::Ja => format!("「アカウント」で {} 件選択中 — 「適用」で一括適用できます。", n),
+            _ => pt_text.to_string(),
+        });
+    }
+
+    // ---- Activity log lines (e.g. "[HH:MM:SS] (Multi-Instância) ...") ----
+    if pt_text.starts_with('[') && pt_text.contains("] (") {
+        if let Some(end_ts) = pt_text.find("] (") {
+            let ts_part = &pt_text[..=end_ts]; // "[HH:MM:SS]"
+            let after = &pt_text[end_ts + 3..];
+            if let Some(end_cat) = after.find(") ") {
+                let cat = &after[..end_cat];
+                let msg = &after[end_cat + 2..];
+                let t_cat = match cat {
+                    "Multi-Instância" => pick_lang(lang, "Multi-Instância", "Multi-Instance", "Multi-Instancia", "多开管理", "マルチ起動"),
+                    "Sistema" => pick_lang(lang, "Sistema", "System", "Sistema", "系统", "システム"),
+                    "Demonstração" => pick_lang(lang, "Demonstração", "Demo", "Demo", "演示", "デモ"),
+                    "Ação" => pick_lang(lang, "Ação", "Action", "Acción", "操作", "操作"),
+                    "Erro" => pick_lang(lang, "Erro", "Error", "Error", "错误", "エラー"),
+                    "Anti-AFK" => pick_lang(lang, "Anti-AFK", "Anti-AFK", "Anti-AFK", "防挂机", "AFK 防止"),
+                    other => other,
+                };
+                let t_msg = translate_log_message(lang, msg);
+                return Cow::Owned(format!("{} ({}) {}", ts_part, t_cat, t_msg));
+            }
+        }
+    }
+
     Cow::Borrowed(pt_text)
+}
+
+fn translate_mutex_status(lang: AppLanguage, status: &str) -> String {
+    if status == "Desativado" {
+        return pick_lang(lang, "Desativado", "Disabled", "Desactivado", "已关闭", "無効").to_string();
+    }
+    if status == "Ativo (Mutex ROBLOX_singletonEvent bloqueando fechamento de instâncias)" {
+        return pick_lang(
+            lang,
+            status,
+            "Active (ROBLOX_singletonEvent mutex blocking instance closures)",
+            "Activo (Mutex ROBLOX_singletonEvent bloqueando cierre de instancias)",
+            "已开启 (ROBLOX_singletonEvent 互斥锁正在阻止关闭实例)",
+            "有効 (ROBLOX_singletonEvent Mutex が終了をブロック中)",
+        )
+        .to_string();
+    }
+    if status == "Ativo (Mutex ROBLOX_singletonEvent compartilhado — múltiplas contas liberadas)" {
+        return pick_lang(
+            lang,
+            status,
+            "Active (Shared ROBLOX_singletonEvent mutex — multiple accounts enabled)",
+            "Activo (Mutex ROBLOX_singletonEvent compartido — múltiples cuentas habilitadas)",
+            "已开启 (共享 ROBLOX_singletonEvent 互斥锁 — 已允许多个账号)",
+            "有効 (共有 ROBLOX_singletonEvent Mutex — マルチ起動許可済)",
+        )
+        .to_string();
+    }
+    if let Some(rest) = status.strip_prefix("Ativo (Mutex ROBLOX_singletonEvent assumido; ") {
+        let n = rest.split(' ').next().unwrap_or("1");
+        return match lang {
+            AppLanguage::En => format!("Active (ROBLOX_singletonEvent mutex acquired; {} previous handle(s) cleared)", n),
+            AppLanguage::Es => format!("Activo (Mutex ROBLOX_singletonEvent asumido; {} handle(s) anterior(es) limpiado(s))", n),
+            AppLanguage::Zh => format!("已开启 (已接管 ROBLOX_singletonEvent 互斥锁；已清理 {} 个旧句柄)", n),
+            AppLanguage::Ja => format!("有効 (ROBLOX_singletonEvent Mutex 取得済・旧ハンドル {} 件クリア)", n),
+            _ => status.to_string(),
+        };
+    }
+    if status.starts_with("Falhou: feche as janelas do Roblox") {
+        return pick_lang(
+            lang,
+            status,
+            "Failed: close Roblox windows before enabling (ROBLOX_singletonEvent in use)",
+            "Error: cierra las ventanas de Roblox antes de activar (ROBLOX_singletonEvent en uso)",
+            "失败: 开启前请先关闭 Roblox 窗口 (ROBLOX_singletonEvent 正被占用)",
+            "失敗: 有効化前に Roblox を閉じてください (ROBLOX_singletonEvent 使用中)",
+        )
+        .to_string();
+    }
+    status.to_string()
+}
+
+fn translate_log_message(lang: AppLanguage, msg: &str) -> String {
+    let mutex_try = translate_mutex_status(lang, msg);
+    if mutex_try != msg {
+        return mutex_try;
+    }
+    if msg == "Modo demonstração ativo (contas simuladas — nenhum dado real foi lido ou alterado)." {
+        return pick_lang(
+            lang,
+            msg,
+            "Demo mode active (simulated accounts — no real data was read or modified).",
+            "Modo demostración activo (cuentas simuladas — ningún dato real fue leído o alterado).",
+            "演示模式已开启（模拟账号 — 未读取或修改任何真实数据）。",
+            "デモモード有効（模擬アカウント — 実データの読取・変更なし）。",
+        )
+        .to_string();
+    }
+    if let Some(rest) = msg.strip_prefix("RbxMulti Manager iniciado. ") {
+        // "<A> instalação(ões) Roblox e <B> instância(s) detectadas."
+        let nums: Vec<&str> = rest
+            .split(|c: char| !c.is_ascii_digit())
+            .filter(|s| !s.is_empty())
+            .collect();
+        if nums.len() >= 2 {
+            return match lang {
+                AppLanguage::En => format!("RbxMulti Manager started. {} Roblox install(s) and {} instance(s) detected.", nums[0], nums[1]),
+                AppLanguage::Es => format!("RbxMulti Manager iniciado. {} instalación(es) de Roblox y {} instancia(s) detectadas.", nums[0], nums[1]),
+                AppLanguage::Zh => format!("RbxMulti Manager 已启动。检测到 {} 个 Roblox 安装和 {} 个运行实例。", nums[0], nums[1]),
+                AppLanguage::Ja => format!("RbxMulti Manager を起動しました。Roblox {} 件とインスタンス {} 件を検出。", nums[0], nums[1]),
+                _ => msg.to_string(),
+            };
+        }
+    }
+    if msg == "Pulso de verificação executado com sucesso." {
+        return pick_lang(
+            lang,
+            msg,
+            "Verification pulse executed successfully.",
+            "Pulso de verificación ejecutado con éxito.",
+            "验证脉冲执行成功。",
+            "確認パルスが正常に実行されました。",
+        )
+        .to_string();
+    }
+    msg.to_string()
 }
