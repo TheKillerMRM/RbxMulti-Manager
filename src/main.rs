@@ -2119,22 +2119,6 @@ impl App {
                     if pid > 0 && (item.eco_mode || item.low_cpu) {
                         let _ = win_engine::apply_process_eco_mode(pid, item.eco_mode, item.low_cpu);
                     }
-                    let want_mute =
-                        item.eco_mode || (item.override_volume && item.roblox_cfg.master_volume <= 0.01);
-                    if pid > 0 && want_mute {
-                        // Mute the new Roblox instance's Windows audio session as soon as it initializes audio
-                        thread::spawn(move || {
-                            for delay_s in [3u64, 4, 5, 6] {
-                                thread::sleep(Duration::from_secs(delay_s));
-                                if !win_engine::is_process_alive(pid) {
-                                    break;
-                                }
-                                if win_engine::set_process_audio_mute(pid, true) {
-                                    break;
-                                }
-                            }
-                        });
-                    }
                 }
                 let _ = tx.send(WorkerMsg::LaunchResult {
                     account_id: item.account_id,
@@ -3638,7 +3622,6 @@ impl App {
                     self.perf_overlay_pids.remove(&pid);
                 }
                 let _ = win_engine::apply_process_eco_mode(pid, eco, low_cpu);
-                let _ = win_engine::set_process_audio_mute(pid, want_mute);
                 if let Some((rw, rh)) = eff_res.dimensions() {
                     if let Some(inst) = self.instances.iter().find(|i| i.pid == pid) {
                         if win_engine::set_window_resolution(inst.hwnd, rw, rh) {
@@ -3931,7 +3914,6 @@ impl App {
                     if !self.is_sandboxed() {
                         if let Some(&pid) = self.running_pids.get(&acc_id_sel) {
                             let _ = win_engine::apply_process_eco_mode(pid, false, false);
-                            let _ = win_engine::set_process_audio_mute(pid, false);
                         }
                     }
                     self.save_if_interactive();
@@ -3950,7 +3932,6 @@ impl App {
                     if !self.is_sandboxed() {
                         if let Some(&pid) = self.running_pids.get(&acc_id_sel) {
                             let _ = win_engine::apply_process_eco_mode(pid, true, true);
-                            let _ = win_engine::set_process_audio_mute(pid, true);
                             if let Some(inst) = self.instances.iter().find(|i| i.pid == pid) {
                                 if win_engine::set_window_resolution(inst.hwnd, 480, 320) {
                                     self.resized_pids.insert(pid, (480, 320));
@@ -3976,7 +3957,6 @@ impl App {
                     if !self.is_sandboxed() {
                         if let Some(&pid) = self.running_pids.get(&acc_id_sel) {
                             let _ = win_engine::apply_process_eco_mode(pid, false, true);
-                            let _ = win_engine::set_process_audio_mute(pid, false);
                         }
                     }
                     self.save_if_interactive();
@@ -5372,20 +5352,17 @@ impl App {
                     }
                 }
             }
-            // If this account already has a running process, immediately apply CPU/EcoQoS, audio mute, resolution & AFK changes!
+            // If this account already has a running process, immediately apply CPU/EcoQoS, resolution & AFK changes!
             if let Some(pid) = running_pid {
                 let acc = &self.state.accounts[acc_idx];
                 let eco = acc.profile.eco_mode;
                 let low_cpu = acc.profile.low_cpu_mode;
-                let want_mute =
-                    acc.profile.mute_audio || eco || (acc.profile.override_volume && acc.profile.master_volume <= 0.01);
                 let anti_afk = acc.anti_afk;
                 let eff_res = acc
                     .profile
                     .effective_resolution(self.state.roblox_settings.resolution);
                 if !self.is_sandboxed() {
                     let _ = win_engine::apply_process_eco_mode(pid, eco, low_cpu);
-                    let _ = win_engine::set_process_audio_mute(pid, want_mute);
                     if let Some((rw, rh)) = eff_res.dimensions() {
                         if let Some(inst) = self.instances.iter().find(|i| i.pid == pid) {
                             if win_engine::set_window_resolution(inst.hwnd, rw, rh) {
@@ -6261,7 +6238,6 @@ impl App {
             if let Some(&pid) = self.running_pids.get(&acc_id) {
                 if !self.is_sandboxed() {
                     let _ = win_engine::apply_process_eco_mode(pid, turned_on, turned_on);
-                    let _ = win_engine::set_process_audio_mute(pid, turned_on);
                     if turned_on {
                         if let Some(inst) = self.instances.iter().find(|i| i.pid == pid) {
                             if win_engine::set_window_resolution(inst.hwnd, 480, 320) {
@@ -6662,19 +6638,18 @@ impl App {
             }
         }
 
-        // Batch Actions Toolbar: Tile | Minimize All | Restore All | Compact 480x320 | Low CPU All | Mute All
+        // Batch Actions Toolbar: Tile | Minimize All | Restore All | Compact 480x320 | Low CPU All
         let tb_y = run_r.y + 46.0;
         let sep_y = run_r.y + hdr_toolbar_h - 6.0;
-        let btn_defs: [(&str, Color, usize); 6] = [
+        let btn_defs: [(&str, Color, usize); 5] = [
             ("Organizar em Grade", Theme::CYAN, 0),
             ("Minimizar Todas", Theme::TEXT_SECONDARY, 1),
             ("Restaurar Todas", Theme::EMERALD, 2),
             ("Compactar 480x320", Theme::INDIGO, 3),
             ("CPU Baixa Todas", Theme::AMBER, 4),
-            ("Silenciar Todas", Theme::ROSE, 5),
         ];
-        let cols_tb = if compact { 3usize } else { 6usize };
-        let gap_tb = 6.0;
+        let cols_tb = if compact { 3usize } else { 5usize };
+        let gap_tb = 8.0;
         let bw_tb = (run_r.w - 36.0 - gap_tb * ((cols_tb - 1) as f32)) / (cols_tb as f32);
         let mut batch_act: Option<usize> = None;
         for (idx_b, (lbl, col, act_id)) in btn_defs.iter().enumerate() {
@@ -6714,7 +6689,7 @@ impl App {
                         }
                         self.notify(&format!("{} janela(s) compactada(s) em 480x320.", n), false);
                     }
-                    4 => {
+                    _ => {
                         let mut ok_n = 0usize;
                         for inst in &self.instances {
                             if win_engine::apply_process_eco_mode(inst.pid, false, true).is_ok() {
@@ -6723,16 +6698,6 @@ impl App {
                         }
                         self.refresh_system();
                         self.notify(&format!("CPU baixa aplicada em {} instância(s).", ok_n), false);
-                    }
-                    _ => {
-                        let mut ok_n = 0usize;
-                        for inst in &self.instances {
-                            if win_engine::set_process_audio_mute(inst.pid, true) {
-                                ok_n += 1;
-                            }
-                        }
-                        self.apply_volume_zero_on_disk();
-                        self.notify(&format!("Áudio silenciado em {} instância(s).", ok_n), false);
                     }
                 }
             }
@@ -6778,7 +6743,6 @@ impl App {
             let mut y = sep_y + 12.0;
             let mut close_pid: Option<u32> = None;
             let mut min_hwnd: Option<(isize, String)> = None;
-            let mut mute_pid: Option<(u32, String)> = None;
             let mut toggle_prio: Option<(u32, bool)> = None;
             let mut highlight_target: Option<(u32, isize, String, String)> = None;
 
@@ -6799,7 +6763,7 @@ impl App {
                 let lbl_w = if compact {
                     rr.w - 24.0
                 } else {
-                    (rr.w - 420.0).max(120.0)
+                    (rr.w - 356.0).max(120.0)
                 };
                 fonts.text(
                     &truncate_for_width(fonts, &inst_label, lbl_w, 14),
@@ -6818,23 +6782,21 @@ impl App {
                     false,
                 );
 
-                let (b_focus, b_min, b_mute, b_prio, b_close) = if compact {
-                    let bw = (rr.w - 48.0) / 5.0;
+                let (b_focus, b_min, b_prio, b_close) = if compact {
+                    let bw = (rr.w - 42.0) / 4.0;
                     let by = rr.y + 50.0;
                     (
                         Rect::new(rr.x + 12.0, by, bw, 28.0),
                         Rect::new(rr.x + 18.0 + bw, by, bw, 28.0),
                         Rect::new(rr.x + 24.0 + bw * 2.0, by, bw, 28.0),
                         Rect::new(rr.x + 30.0 + bw * 3.0, by, bw, 28.0),
-                        Rect::new(rr.x + 36.0 + bw * 4.0, by, bw, 28.0),
                     )
                 } else {
-                    let bc = Rect::new(rr.x + rr.w - 76.0, rr.y + 10.0, 64.0, 32.0);
-                    let bp = Rect::new(bc.x - 108.0, rr.y + 10.0, 102.0, 32.0);
-                    let bm = Rect::new(bp.x - 66.0, rr.y + 10.0, 60.0, 32.0);
-                    let bmin = Rect::new(bm.x - 60.0, rr.y + 10.0, 54.0, 32.0);
-                    let bf = Rect::new(bmin.x - 86.0, rr.y + 10.0, 80.0, 32.0);
-                    (bf, bmin, bm, bp, bc)
+                    let bc = Rect::new(rr.x + rr.w - 78.0, rr.y + 10.0, 66.0, 32.0);
+                    let bp = Rect::new(bc.x - 110.0, rr.y + 10.0, 104.0, 32.0);
+                    let bmin = Rect::new(bp.x - 62.0, rr.y + 10.0, 56.0, 32.0);
+                    let bf = Rect::new(bmin.x - 88.0, rr.y + 10.0, 82.0, 32.0);
+                    (bf, bmin, bp, bc)
                 };
 
                 if button(
@@ -6854,9 +6816,6 @@ impl App {
                 }
                 if button(ui, fonts, b_min, "Min.", Theme::TEXT_SECONDARY, false) {
                     min_hwnd = Some((inst.hwnd, short_lbl.clone()));
-                }
-                if button(ui, fonts, b_mute, "Mutar", Theme::INDIGO, false) {
-                    mute_pid = Some((inst.pid, short_lbl.clone()));
                 }
                 if button(
                     ui,
@@ -6891,12 +6850,6 @@ impl App {
                     win_engine::minimize_window(hwnd);
                 }
                 self.notify(&format!("{} minimizada.", short_lbl), false);
-            }
-            if let Some((pid, short_lbl)) = mute_pid {
-                if !self.cli.demo_mode {
-                    let _ = win_engine::set_process_audio_mute(pid, true);
-                }
-                self.notify(&format!("Áudio de {} silenciado.", short_lbl), false);
             }
 
             if let Some((pid, low)) = toggle_prio {
