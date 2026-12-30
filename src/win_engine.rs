@@ -459,6 +459,7 @@ pub fn find_roblox_installs() -> Vec<RobloxInstall> {
         roots.push(PathBuf::from(&local_app).join("Roblox").join("Versions"));
         roots.push(PathBuf::from(&local_app).join("Bloxstrap").join("Versions"));
         roots.push(PathBuf::from(&local_app).join("Fishstrap").join("Versions"));
+        roots.push(PathBuf::from(&local_app).join("ExoPanda").join("Versions"));
     }
     roots.push(PathBuf::from(r"C:\Program Files (x86)\Roblox\Versions"));
     roots.push(PathBuf::from(r"C:\Program Files\Roblox\Versions"));
@@ -497,6 +498,117 @@ pub fn find_roblox_installs() -> Vec<RobloxInstall> {
 
     found.sort_by(|a, b| b.0.cmp(&a.0));
     found.into_iter().map(|(_, inst)| inst).collect()
+}
+
+/// Downloads (if needed) and runs the official RobloxPlayerInstaller.exe to update the local Roblox client,
+/// preventing Error 280 ("Your version of Roblox may be out of date") when launching RobloxPlayerBeta.exe directly.
+#[cfg(windows)]
+pub fn update_roblox_client(expected_version: Option<&str>) -> Result<Vec<RobloxInstall>, String> {
+    use std::io::{Read, Write};
+    use std::process::Stdio;
+    use std::time::{Duration, Instant};
+
+    // 1. Try existing RobloxPlayerInstaller.exe or RobloxPlayerLauncher.exe in LocalAppData\Roblox
+    let mut installer_path: Option<PathBuf> = None;
+    if let Ok(local_app) = std::env::var("LOCALAPPDATA") {
+        let rbx_root = PathBuf::from(&local_app).join("Roblox");
+        for name in ["RobloxPlayerInstaller.exe", "RobloxPlayerLauncher.exe"] {
+            let p = rbx_root.join(name);
+            if p.is_file() {
+                installer_path = Some(p);
+                break;
+            }
+        }
+        if installer_path.is_none() {
+            if let Ok(entries) = std::fs::read_dir(rbx_root.join("Versions")) {
+                for entry in entries.flatten() {
+                    for name in ["RobloxPlayerInstaller.exe", "RobloxPlayerLauncher.exe"] {
+                        let p = entry.path().join(name);
+                        if p.is_file() {
+                            installer_path = Some(p);
+                            break;
+                        }
+                    }
+                    if installer_path.is_some() {
+                        break;
+                    }
+                }
+            }
+        }
+    }
+
+    // 2. Otherwise download the official installer from Roblox CDN (setup.rbxcdn.com)
+    let exe_to_run = if let Some(p) = installer_path {
+        p
+    } else {
+        let tmp_path = std::env::temp_dir().join("RbxMulti_RobloxPlayerInstaller.exe");
+        let agent = ureq::AgentBuilder::new()
+            .timeout(Duration::from_secs(60))
+            .build();
+        let resp = agent
+            .get("https://setup.rbxcdn.com/RobloxPlayerInstaller.exe")
+            .set("User-Agent", "Roblox/WinInet")
+            .call()
+            .map_err(|e| format!("Falha ao baixar RobloxPlayerInstaller.exe: {}", e))?;
+        let mut bytes = Vec::with_capacity(2 * 1024 * 1024);
+        resp.into_reader()
+            .take(50 * 1024 * 1024)
+            .read_to_end(&mut bytes)
+            .map_err(|e| format!("Erro lendo RobloxPlayerInstaller.exe: {}", e))?;
+        if bytes.len() < 16_384 {
+            return Err("RobloxPlayerInstaller.exe baixado está incompleto.".to_string());
+        }
+        let mut f = std::fs::File::create(&tmp_path)
+            .map_err(|e| format!("Falha ao salvar RobloxPlayerInstaller.exe: {}", e))?;
+        f.write_all(&bytes)
+            .map_err(|e| format!("Falha ao gravar RobloxPlayerInstaller.exe: {}", e))?;
+        tmp_path
+    };
+
+    let mut child = Command::new(&exe_to_run)
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .spawn()
+        .map_err(|e| format!("Falha ao executar atualizador do Roblox: {}", e))?;
+
+    // Wait up to 150s for the installer to complete and the new version folder to appear
+    let deadline = Instant::now() + Duration::from_secs(150);
+    let mut exited = false;
+    while Instant::now() < deadline {
+        if !exited {
+            if let Ok(Some(_)) = child.try_wait() {
+                exited = true;
+            }
+        }
+        let installs = find_roblox_installs();
+        if let Some(exp) = expected_version {
+            if installs.iter().any(|i| i.version_name.eq_ignore_ascii_case(exp)) && exited {
+                std::thread::sleep(Duration::from_millis(800));
+                return Ok(find_roblox_installs());
+            }
+        } else if exited {
+            std::thread::sleep(Duration::from_millis(800));
+            return Ok(installs);
+        }
+        std::thread::sleep(Duration::from_millis(1200));
+    }
+
+    let final_installs = find_roblox_installs();
+    if let Some(exp) = expected_version {
+        if final_installs
+            .iter()
+            .any(|i| i.version_name.eq_ignore_ascii_case(exp))
+        {
+            return Ok(final_installs);
+        }
+    }
+    Err("Tempo limite aguardando a atualização do cliente Roblox. Tente novamente ou atualize pelo site do Roblox.".to_string())
+}
+
+#[cfg(not(windows))]
+pub fn update_roblox_client(_expected_version: Option<&str>) -> Result<Vec<RobloxInstall>, String> {
+    Ok(find_roblox_installs())
 }
 
 pub fn launch_roblox_instance(

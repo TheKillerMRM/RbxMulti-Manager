@@ -260,6 +260,15 @@ enum WorkerMsg {
         live_xml: Option<roblox_config::LiveGameXmlSettings>,
         force_xml: bool,
     },
+    RobloxVersionChecked(Option<String>),
+    RobloxClientUpdateDone {
+        result: Result<Vec<RobloxInstall>, String>,
+        latest_version: Option<String>,
+    },
+    Notify {
+        message: String,
+        is_error: bool,
+    },
 }
 
 struct Toast {
@@ -274,6 +283,8 @@ struct App {
     active_tab: Tab,
     mutex_lock: MultiInstanceLock,
     installs: Vec<RobloxInstall>,
+    latest_roblox_version: Option<String>,
+    roblox_client_updating: bool,
     instances: Vec<RunningInstance>,
     running_pids: HashMap<String, u32>,
     pending_launch_links: Vec<(String, Instant)>,
@@ -880,6 +891,8 @@ impl App {
             active_tab: start_tab,
             mutex_lock: MultiInstanceLock::new(),
             installs,
+            latest_roblox_version: None,
+            roblox_client_updating: false,
             instances,
             running_pids: demo_running_pids,
             pending_launch_links: Vec::new(),
@@ -1065,6 +1078,15 @@ impl App {
             app.sync_from_live_roblox_xml(true);
             if app.state.app_settings.auto_update {
                 app.trigger_update_check(false);
+            }
+            // Check live Roblox WindowsPlayer version asynchronously so we can alert / auto-update before Error 280
+            {
+                let tx_ver = app.worker_tx.clone();
+                thread::spawn(move || {
+                    let latest = roblox_api::fetch_latest_roblox_client_version().ok();
+                    let _ = tx_ver.send(WorkerMsg::RobloxVersionChecked(latest));
+                    macroquad::window::miniquad::window::schedule_update();
+                });
             }
         }
         app
@@ -2006,12 +2028,13 @@ impl App {
                 .push((job.account_id.clone(), Instant::now()));
         }
 
-        let installs_clone = self.installs.clone();
-        let install = self.installs.first().cloned();
+        let mut installs_clone = self.installs.clone();
         let job_id = self.state.launch_settings.job_id.clone();
         let delay = self.state.launch_settings.stagger_delay_sec.clamp(0.5, 15.0);
         let tx = self.worker_tx.clone();
         let custom_count = to_launch.iter().filter(|j| j.has_override).count();
+        let global_rbx_for_ff = self.state.roblox_settings.clone();
+        let global_fps_for_ff = self.state.fps_settings.clone();
 
         let dest_desc = if to_launch.len() == 1 {
             match &to_launch[0].target {
@@ -2046,6 +2069,72 @@ impl App {
         );
 
         thread::spawn(move || {
+            // 0. Prevent Roblox Error 280 ("Your version of Roblox may be out of date"):
+            // Always re-scan local installs and verify against live Roblox client version before spawning RobloxPlayerBeta.exe.
+            let fresh_installs = win_engine::find_roblox_installs();
+            if !fresh_installs.is_empty() {
+                installs_clone = fresh_installs;
+            }
+            if let Ok(live_ver) = roblox_api::fetch_latest_roblox_client_version() {
+                let _ = tx.send(WorkerMsg::RobloxVersionChecked(Some(live_ver.clone())));
+                if let Some(pos) = installs_clone
+                    .iter()
+                    .position(|i| i.version_name.eq_ignore_ascii_case(&live_ver))
+                {
+                    if pos > 0 {
+                        let matched = installs_clone.remove(pos);
+                        installs_clone.insert(0, matched);
+                    }
+                } else {
+                    let cur_v = installs_clone
+                        .first()
+                        .map(|i| i.version_name.as_str())
+                        .unwrap_or("não encontrado");
+                    let _ = tx.send(WorkerMsg::Notify {
+                        message: format!(
+                            "Cliente Roblox desatualizado ({} -> {}). Atualizando automaticamente para evitar Erro 280...",
+                            cur_v, live_ver
+                        ),
+                        is_error: false,
+                    });
+                    macroquad::window::miniquad::window::schedule_update();
+                    match win_engine::update_roblox_client(Some(&live_ver)) {
+                        Ok(mut updated) => {
+                            if let Some(pos) = updated
+                                .iter()
+                                .position(|i| i.version_name.eq_ignore_ascii_case(&live_ver))
+                            {
+                                if pos > 0 {
+                                    let matched = updated.remove(pos);
+                                    updated.insert(0, matched);
+                                }
+                            }
+                            if !updated.is_empty() {
+                                installs_clone = updated.clone();
+                                let _ = roblox_config::save_fastflags_only(
+                                    &installs_clone,
+                                    &global_rbx_for_ff,
+                                    &global_fps_for_ff,
+                                );
+                            }
+                            let _ = tx.send(WorkerMsg::RobloxClientUpdateDone {
+                                result: Ok(updated),
+                                latest_version: Some(live_ver.clone()),
+                            });
+                            macroquad::window::miniquad::window::schedule_update();
+                        }
+                        Err(e) => {
+                            let _ = tx.send(WorkerMsg::RobloxClientUpdateDone {
+                                result: Err(e),
+                                latest_version: Some(live_ver.clone()),
+                            });
+                            macroquad::window::miniquad::window::schedule_update();
+                        }
+                    }
+                }
+            }
+            let install = installs_clone.first().cloned();
+
             let multi_launch = to_launch.len() > 1;
             let any_eco = to_launch.iter().any(|j| j.eco_mode);
             let any_graphics = to_launch.iter().any(|j| j.override_graphics);
@@ -2725,6 +2814,18 @@ impl App {
                     self.scan_in_flight = false;
                     if let Some(list) = installs {
                         self.installs = list;
+                        if let Some(ref lv) = self.latest_roblox_version {
+                            if let Some(pos) = self
+                                .installs
+                                .iter()
+                                .position(|i| i.version_name.eq_ignore_ascii_case(lv))
+                            {
+                                if pos > 0 {
+                                    let matched = self.installs.remove(pos);
+                                    self.installs.insert(0, matched);
+                                }
+                            }
+                        }
                     }
                     if let Some(sl) = disk_shift_lock {
                         self.disk_shift_lock = sl;
@@ -2734,6 +2835,66 @@ impl App {
                     }
                     let _ = full;
                     self.apply_scanned_instances(instances);
+                }
+                WorkerMsg::RobloxVersionChecked(latest) => {
+                    if let Some(ref lv) = latest {
+                        if let Some(pos) = self
+                            .installs
+                            .iter()
+                            .position(|i| i.version_name.eq_ignore_ascii_case(lv))
+                        {
+                            if pos > 0 {
+                                let matched = self.installs.remove(pos);
+                                self.installs.insert(0, matched);
+                            }
+                        }
+                    }
+                    self.latest_roblox_version = latest;
+                }
+                WorkerMsg::RobloxClientUpdateDone {
+                    result,
+                    latest_version,
+                } => {
+                    self.roblox_client_updating = false;
+                    if latest_version.is_some() {
+                        self.latest_roblox_version = latest_version;
+                    }
+                    match result {
+                        Ok(mut list) => {
+                            if let Some(ref lv) = self.latest_roblox_version {
+                                if let Some(pos) = list
+                                    .iter()
+                                    .position(|i| i.version_name.eq_ignore_ascii_case(lv))
+                                {
+                                    if pos > 0 {
+                                        let matched = list.remove(pos);
+                                        list.insert(0, matched);
+                                    }
+                                }
+                            }
+                            if !list.is_empty() {
+                                self.installs = list;
+                                let _ = roblox_config::save_fastflags_only(
+                                    &self.installs,
+                                    &self.state.roblox_settings,
+                                    &self.state.fps_settings,
+                                );
+                            }
+                            let ver_s = self
+                                .installs
+                                .first()
+                                .map(|i| i.version_name.as_str())
+                                .unwrap_or("atualizado");
+                            self.notify(
+                                &format!("Cliente Roblox atualizado com sucesso ({})!", ver_s),
+                                false,
+                            );
+                        }
+                        Err(e) => self.notify(&e, true),
+                    }
+                }
+                WorkerMsg::Notify { message, is_error } => {
+                    self.notify(&message, is_error);
                 }
             }
         }
@@ -6545,7 +6706,20 @@ impl App {
         let det_y = hero_r.y + hero_h + 12.0;
         let det_h = if compact { 112.0 } else { 86.0 };
         let det_r = Rect::new(area.x, det_y, area.w, det_h);
-        draw_card(det_r, Theme::BG_CARD, Theme::BORDER);
+        let is_roblox_outdated = match (self.installs.first(), self.latest_roblox_version.as_deref())
+        {
+            (Some(inst), Some(lv)) => !inst.version_name.eq_ignore_ascii_case(lv),
+            _ => false,
+        };
+        draw_card(
+            det_r,
+            Theme::BG_CARD,
+            if is_roblox_outdated {
+                Theme::AMBER
+            } else {
+                Theme::BORDER
+            },
+        );
         fonts.text(
             "Cliente Roblox Detectado",
             det_r.x + 18.0,
@@ -6554,10 +6728,33 @@ impl App {
             Theme::TEXT_PRIMARY,
             true,
         );
+        if is_roblox_outdated {
+            let hdr_w = fonts.measure("Cliente Roblox Detectado", 15, true).width;
+            draw_pill(
+                fonts,
+                det_r.x + 26.0 + hdr_w,
+                det_r.y + 9.0,
+                "Desatualizado",
+                Theme::mix(Theme::BG_CARD_ALT, Theme::AMBER, 0.28),
+                Theme::AMBER,
+                11,
+            );
+        } else if self.latest_roblox_version.is_some() && !self.installs.is_empty() {
+            let hdr_w = fonts.measure("Cliente Roblox Detectado", 15, true).width;
+            draw_pill(
+                fonts,
+                det_r.x + 26.0 + hdr_w,
+                det_r.y + 9.0,
+                "Atualizado",
+                Theme::mix(Theme::BG_CARD_ALT, Theme::EMERALD, 0.22),
+                Theme::EMERALD,
+                11,
+            );
+        }
         let det_txt_w = if compact {
             det_r.w - 36.0
         } else {
-            (det_r.w - 190.0).max(160.0)
+            (det_r.w - 332.0).max(160.0)
         };
         if let Some(inst) = self.installs.first() {
             let line = format!("Versão: {} — {}", inst.version_name, inst.exe_path);
@@ -6566,7 +6763,11 @@ impl App {
                 det_r.x + 18.0,
                 det_r.y + 48.0,
                 13,
-                Theme::CYAN,
+                if is_roblox_outdated {
+                    Theme::AMBER
+                } else {
+                    Theme::CYAN
+                },
                 false,
             );
         } else {
@@ -6584,13 +6785,63 @@ impl App {
                 false,
             );
         }
-        let rescan_r = if compact {
-            Rect::new(det_r.x + 18.0, det_r.y + 66.0, det_r.w - 36.0, 32.0)
+        let (upd_rbx_r, rescan_r) = if compact {
+            let hw = (det_r.w - 44.0) * 0.5;
+            (
+                Rect::new(det_r.x + 18.0, det_r.y + 66.0, hw, 32.0),
+                Rect::new(det_r.x + 26.0 + hw, det_r.y + 66.0, hw, 32.0),
+            )
         } else {
-            Rect::new(det_r.x + det_r.w - 154.0, det_r.y + 25.0, 136.0, 34.0)
+            (
+                Rect::new(det_r.x + det_r.w - 304.0, det_r.y + 25.0, 146.0, 34.0),
+                Rect::new(det_r.x + det_r.w - 150.0, det_r.y + 25.0, 132.0, 34.0),
+            )
         };
+        let upd_lbl = if self.roblox_client_updating {
+            "Atualizando..."
+        } else {
+            "Atualizar Roblox"
+        };
+        if button(
+            ui,
+            fonts,
+            upd_rbx_r,
+            upd_lbl,
+            if is_roblox_outdated {
+                Theme::AMBER
+            } else {
+                Theme::EMERALD
+            },
+            is_roblox_outdated && !self.roblox_client_updating,
+        ) && !self.roblox_client_updating
+        {
+            if self.cli.demo_mode {
+                self.notify("Modo demonstração: cliente Roblox já está atualizado.", false);
+            } else {
+                self.roblox_client_updating = true;
+                self.notify("Verificando e atualizando cliente Roblox...", false);
+                let tx_u = self.worker_tx.clone();
+                thread::spawn(move || {
+                    let latest = roblox_api::fetch_latest_roblox_client_version().ok();
+                    let res = win_engine::update_roblox_client(latest.as_deref());
+                    let _ = tx_u.send(WorkerMsg::RobloxClientUpdateDone {
+                        result: res,
+                        latest_version: latest,
+                    });
+                    macroquad::window::miniquad::window::schedule_update();
+                });
+            }
+        }
         if button(ui, fonts, rescan_r, "Reescanear", Theme::CYAN, false) {
             self.refresh_system();
+            if !self.is_sandboxed() {
+                let tx_v = self.worker_tx.clone();
+                thread::spawn(move || {
+                    let latest = roblox_api::fetch_latest_roblox_client_version().ok();
+                    let _ = tx_v.send(WorkerMsg::RobloxVersionChecked(latest));
+                    macroquad::window::miniquad::window::schedule_update();
+                });
+            }
             self.notify(
                 &format!("{} instalação(ões) encontrada(s).", self.installs.len()),
                 false,

@@ -297,3 +297,29 @@ pub fn fetch_avatar_headshot_png(user_id: u64) -> Result<Vec<u8>, String> {
     }
     Ok(bytes)
 }
+
+#[derive(Debug, Deserialize)]
+struct ClientVersionResponse {
+    #[serde(rename = "clientVersionUpload")]
+    client_version_upload: Option<String>,
+}
+
+/// Queries Roblox's official client-version endpoint to detect when the local client is outdated
+/// (which causes Roblox Error 280 when launching RobloxPlayerBeta.exe directly).
+pub fn fetch_latest_roblox_client_version() -> Result<String, String> {
+    let agent = ureq::AgentBuilder::new()
+        .timeout(Duration::from_secs(4))
+        .build();
+    let resp: ClientVersionResponse = agent
+        .get("https://clientsettings.roblox.com/v2/client-version/WindowsPlayer")
+        .set("User-Agent", "Roblox/WinInet")
+        .set("Accept", "application/json")
+        .call()
+        .map_err(|e| format!("Falha ao consultar versão atual do Roblox: {}", e))?
+        .into_json()
+        .map_err(|e| format!("Resposta inválida de versão do Roblox: {}", e))?;
+
+    resp.client_version_upload
+        .filter(|s| s.starts_with("version-"))
+        .ok_or_else(|| "Versão atual do Roblox não retornada.".to_string())
+}
